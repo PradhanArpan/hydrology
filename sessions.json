@@ -462,6 +462,22 @@
       "file": "labs/L17.md",
       "enabled": true,
       "release": ""
+    },
+    {
+      "id": "L18",
+      "unit": 4,
+      "title": "Two-dimensional flood model in HEC-RAS: the Mahanadi near Mundali",
+      "goal": "Build and run a 2D unsteady HEC-RAS model and map flood depth.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S32"
+      ],
+      "minutes": 120,
+      "file": "labs/L18.md",
+      "enabled": true,
+      "release": ""
     }
   ],
   "sessions": [
@@ -1138,7 +1154,9 @@
       "file": "sessions/S32.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": [
+        "L18"
+      ],
       "release": ""
     },
     {
