@@ -4729,7 +4729,112 @@ function CatchmentShapeEffect() {
   );
 }
 
+/* ============ Animated Slide-Sequence Player (PPTX Build-Ups) ============ */
+function SlideSeq({ title, kind = "Animated Sequence", frames, intervalMs = 1100 }) {
+  const [idx, setIdx] = useState(0);
+  const [play, setPlay] = useState(false);
+
+  useEffect(() => {
+    if (!play) return;
+    const t = setInterval(() => {
+      setIdx(prev => {
+        if (prev >= frames.length - 1) {
+          setPlay(false);
+          return frames.length - 1;
+        }
+        return prev + 1;
+      });
+    }, intervalMs);
+    return () => clearInterval(t);
+  }, [play, frames.length, intervalMs]);
+
+  const cur = frames[idx] || frames[0];
+  return (
+    <Box title={title} kind={kind}>
+      <div className="wg-row" style={{ alignItems: "center", gap: 8, marginBottom: 8 }}>
+        <div style={{ display: "flex", gap: 6 }}>
+          <button className="btn" onClick={() => { if (idx >= frames.length - 1) setIdx(0); setPlay(!play); }}>
+            {play ? "⏸ Pause" : idx >= frames.length - 1 ? "↻ Replay" : "▶ Play"}
+          </button>
+          <button className="btn ghost" disabled={idx <= 0} onClick={() => { setPlay(false); setIdx(i => Math.max(0, i - 1)); }}>◀ Prev</button>
+          <button className="btn ghost" disabled={idx >= frames.length - 1} onClick={() => { setPlay(false); setIdx(i => Math.min(frames.length - 1, i + 1)); }}>Next ▶</button>
+        </div>
+        <div style={{ flex: 1 }}>
+          <input type="range" min="0" max={frames.length - 1} step="1" value={idx}
+            onChange={e => { setPlay(false); setIdx(+e.target.value); }} style={{ width: "100%" }} />
+        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, minWidth: 64, textAlign: "right" }}>
+          Step {idx + 1} / {frames.length}
+        </span>
+      </div>
+      <div style={{ textAlign: "center", background: "#fff", borderRadius: 6, padding: 8, border: "1px solid var(--border)" }}>
+        <img src={cur.src} alt={cur.cap} style={{ maxHeight: 380, width: "auto", margin: "0 auto", display: "block" }} />
+      </div>
+      <div style={{ marginTop: 8, padding: "8px 12px", borderRadius: 5, background: "var(--g100, #f8fafc)", borderLeft: "4px solid var(--river, #0284c7)", fontSize: 13 }}>
+        <b>Step {idx + 1}:</b> {cur.cap}
+      </div>
+    </Box>
+  );
+}
+
+function HydrocycleAnim() {
+  return <SlideSeq title="Hydrologic Cycle & Course Syllabus Map (Animated Sequence)" frames={[
+    { src: "assets/img/slides/u1_hc_step1.jpg", cap: "Complete earth-atmosphere-land hydrologic cycle driven by solar energy and gravity." },
+    { src: "assets/img/slides/u1_hc_step2.jpg", cap: "Evaporation from ocean, land, surface water, and transpiration from vegetation." },
+    { src: "assets/img/slides/u1_hc_step3.jpg", cap: "Atmospheric condensation and precipitation over land and ocean surfaces." },
+    { src: "assets/img/slides/u1_hc_step4.jpg", cap: "Linking Unit I topics: Hydrologic cycle, water resources, and precipitation." },
+    { src: "assets/img/slides/u1_hc_step5.jpg", cap: "Adding abstractions: losses in precipitation (interception, ET, infiltration)." },
+    { src: "assets/img/slides/u1_hc_step6.jpg", cap: "Surface runoff generation after satisfying catchment losses." },
+    { src: "assets/img/slides/u1_hc_step7.jpg", cap: "Unit III: Hydrographs, streamflow measurement, and reservoir sedimentation." },
+    { src: "assets/img/slides/u1_hc_step8.jpg", cap: "Routing & Groundwater: Flood routing, groundwater hydraulics, well hydraulics, RWH." },
+    { src: "assets/img/slides/u1_hc_step9.jpg", cap: "Full CE633 course roadmap mapped onto the physical hydrologic cycle (Units I–V)." }
+  ]} />;
+}
+
+function UhSuperpositionAnim() {
+  return <SlideSeq title="Method of Superposition: Deriving 12-h UH from 4-h UH (Slide Animation)" frames={[
+    { src: "assets/img/slides/u3_sup_step1.png", cap: "Step 1: Start with Pulse 1 — the given 4-hour Unit Hydrograph (1 cm effective rain over 0–4 h)." },
+    { src: "assets/img/slides/u3_sup_step2.png", cap: "Step 2: Lag the 4-h UH by +4 hours (Pulse 2 covering 4–8 h) and add ordinates." },
+    { src: "assets/img/slides/u3_sup_step3.png", cap: "Step 3: Lag a third 4-h UH by +8 hours (Pulse 3 covering 8–12 h) to cover a 12-h storm." },
+    { src: "assets/img/slides/u3_sup_step4.png", cap: "Step 4: Sum all three lagged 4-h UHs vertically to form the 12-h Direct Runoff Hydrograph (DRH for ER = 3 cm)." },
+    { src: "assets/img/slides/u3_sup_step5.png", cap: "Step 5: Divide every ordinate of the 12-h DRH by n = 3 to normalize back to 1 cm depth — yielding the 12-h UH (peak = 136.7 m³/s)." },
+    { src: "assets/img/slides/u3_sup_step6.png", cap: "Step 6: Compare the sharper 4-h UH (peak 150 m³/s) against the flatter, longer-base 12-h UH (peak 136.7 m³/s)." }
+  ]} />;
+}
+
+function ScurveBuildAnim() {
+  return <SlideSeq title="S-Curve Construction & Arbitrary Duration Conversion (Slide Animation)" frames={[
+    { src: "assets/img/slides/u3_sc_step1.png", cap: "Step 1: Begin adding an infinite train of 4-h UHs lagged consecutively by D = 4 h." },
+    { src: "assets/img/slides/u3_sc_step2.png", cap: "Step 2: Cumulative sum of lagged 4-h UHs builds the smooth S-Curve S(t), reaching equilibrium at t = Tb." },
+    { src: "assets/img/slides/u3_sc_step3.png", cap: "Step 3: S-Curve S(t) represents runoff from continuous 1/4 cm/h effective rainfall." },
+    { src: "assets/img/slides/u3_sc_step4.png", cap: "Step 4: Continuous rainfall block of intensity 1/D = 0.25 cm/h starting at t = 0." },
+    { src: "assets/img/slides/u3_sc_step5.png", cap: "Step 5: Shift the entire S-Curve right by target duration D' = 12 h to get S(t - 12)." },
+    { src: "assets/img/slides/u3_sc_step6.jpg", cap: "Step 6: Subtracting the shifted S-Curve cuts off rainfall at t = 12 h, isolating 12 h × 0.25 cm/h = 3 cm total rain." },
+    { src: "assets/img/slides/u3_sc_step7.png", cap: "Step 7: Difference [S(t) - S(t - 12)] produces the 12-h DRH for 3 cm excess rainfall." },
+    { src: "assets/img/slides/u3_sc_step8.png", cap: "Step 8: Multiply difference by (D / D') = 4/12 = 1/3 to obtain the desired 12-h Unit Hydrograph." }
+  ]} />;
+}
+
+function SlopeAreaAnim() {
+  return <SlideSeq title="Slope-Area Energy Balance Derivation (Slide Animation)" frames={[
+    { src: "assets/img/slides/u4_sa_step1.jpg", cap: "Step 1: Surveyed reach of length L between Upstream Section 1 and Downstream Section 2." },
+    { src: "assets/img/slides/u4_sa_step2.jpg", cap: "Step 2: Elevation heads Z1 and Z2 measured above a horizontal datum." },
+    { src: "assets/img/slides/u4_sa_step3.jpg", cap: "Step 3: Flow depths y1 and y2 added to channel bed elevations give water-surface elevations (h = Z + y)." },
+    { src: "assets/img/slides/u4_sa_step4.jpg", cap: "Step 4: Velocity heads V1²/2g and V2²/2g define the Total Energy Line (TEL)." },
+    { src: "assets/img/slides/u4_sa_step5.jpg", cap: "Step 5: Vertical drop in the Energy Grade Line equals total head loss HL = hf + he." },
+    { src: "assets/img/slides/u4_sa_step6.jpg", cap: "Step 6: Energy equation relates observed high-water mark fall Δh = h1 - h2 to friction slope Sf = hf / L." }
+  ]} />;
+}
+
 export const WIDGETS = {
+  "hydrocycle-anim": HydrocycleAnim,
+  hydrocycleanim: HydrocycleAnim,
+  "uh-superposition-anim": UhSuperpositionAnim,
+  uhsuperpositionanim: UhSuperpositionAnim,
+  "scurve-build-anim": ScurveBuildAnim,
+  scurvebuildanim: ScurveBuildAnim,
+  "slope-area-anim": SlopeAreaAnim,
+  slopeareaanim: SlopeAreaAnim,
   "hydro-genesis": HydroGenesis,
   hydrogenesis: HydroGenesis,
   "catchment-shape-effect": CatchmentShapeEffect,
