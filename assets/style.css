@@ -2076,11 +2076,228 @@ kbd {
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } 30% { opacity: 0.9; } to { transform: translateY(-40px); opacity: 0; } }
 @keyframes flow { to { stroke-dashoffset: -40; } }
 @keyframes spin { to { transform: rotate(-360deg); } }
+@keyframes svgPulse { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.12); opacity: 0.65; } }
+@keyframes svgFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+@keyframes seqIn { from { opacity: 0; transform: translateY(4px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .anim-fall { animation: fall 1.4s linear infinite; }
 .anim-rise { animation: rise 3s ease-out infinite; }
-.anim-flow { stroke-dasharray: 8 6; animation: flow 1.6s linear infinite; }
+.anim-flow { stroke-dasharray: 8 6; animation: flow 1.5s linear infinite; }
+.anim-flow-slow { stroke-dasharray: 6 6; animation: flow 2.8s linear infinite; }
+.anim-pulse { animation: svgPulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-float { animation: svgFloat 3s ease-in-out infinite; }
+.slideseq-frame { animation: seqIn 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .anim-fall, .anim-rise, .anim-flow { animation: none; }
+  .anim-fall, .anim-rise, .anim-flow, .anim-flow-slow, .anim-pulse, .anim-float, .slideseq-frame { animation: none; }
+}
+
+/* Gallery Hover & Crisp Light Surface */
+.gallery figure {
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.gallery figure:hover {
+  transform: translateY(-2px);
+  border-color: var(--river);
+}
+
+/* Formative Assessment: Interactive Flashcards (.fc-deck) */
+.fc-deck {
+  margin: 22px 0;
+  border: 1px solid var(--g200);
+  border-radius: 10px;
+  background: var(--card-bg);
+  overflow: hidden;
+}
+.fc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface-sunken, var(--g100));
+  border-bottom: 1px solid var(--g200);
+  font-size: 13px;
+  font-family: var(--sans);
+}
+.fc-badge {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--river);
+}
+.fc-stats {
+  color: var(--tl);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.fc-stage {
+  padding: 18px 20px;
+}
+.fc-card {
+  min-height: 155px;
+  border: 1px solid var(--g200);
+  border-left: 4px solid var(--river);
+  border-radius: 8px;
+  padding: 20px 22px;
+  background: var(--cream);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.fc-card:hover {
+  border-color: var(--river);
+}
+.fc-card.flipped {
+  border-left-color: var(--green, #2d6a4f);
+  background: var(--hms-soft, rgba(45, 106, 79, 0.08));
+}
+.fc-side-lbl {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--g400);
+}
+.fc-text {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+  font-weight: 500;
+}
+.fc-card.flipped .fc-text {
+  font-weight: 400;
+  font-size: 16px;
+}
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.fc-nav, .fc-rate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fc-btn {
+  border: 1px solid var(--g200);
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fc-btn:hover:not(:disabled) {
+  border-color: var(--river);
+  color: var(--river);
+}
+.fc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fc-btn.primary {
+  background: var(--river);
+  border-color: var(--river);
+  color: #ffffff;
+}
+.fc-btn.ok {
+  border-color: var(--green, #2d6a4f);
+  color: var(--green, #2d6a4f);
+}
+.fc-btn.ok.active {
+  background: var(--green, #2d6a4f);
+  color: #ffffff;
+}
+
+/* Formative Assessment: Concept Matching (.match-box) */
+.match-box {
+  margin: 22px 0;
+  border: 1px solid var(--g200);
+  border-radius: 10px;
+  background: var(--card-bg);
+  overflow: hidden;
+}
+.match-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface-sunken, var(--g100));
+  border-bottom: 1px solid var(--g200);
+  font-size: 13px;
+}
+.match-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--silt-text, var(--gold));
+}
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+}
+@media (max-width: 680px) {
+  .match-grid { grid-template-columns: 1fr; }
+}
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.match-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--g200);
+  background: var(--cream);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.match-item:hover:not(:disabled) {
+  border-color: var(--river);
+}
+.match-item.sel {
+  border-color: var(--river);
+  background: var(--river-soft);
+  box-shadow: 0 0 0 2px var(--river);
+}
+.match-item.matched {
+  border-color: var(--green, #2d6a4f);
+  background: var(--hms-soft, rgba(45, 106, 79, 0.12));
+  color: var(--green, #2d6a4f);
+  cursor: default;
+}
+.match-item.bad {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  animation: shakeX 0.3s ease;
+}
+.match-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 14px;
+  font-size: 13px;
+  font-family: var(--mono);
+  color: var(--tl);
 }
 
 /* Search Modal */

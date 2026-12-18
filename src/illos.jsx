@@ -592,27 +592,57 @@ function RasConcept() {
 }
 
 
-/* ================= CE633 Visual Replacement Illustrations ================= */
+/* ================= CE633 Visual & Animated Engineering Schematics ================= */
+
+const SvgDefs = ({ id = "d" }) => (
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#334155" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#0284c7" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#dc2626" />
+    </marker>
+    <linearGradient id={`${id}-water`} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor="#7dd3fc" stopOpacity="0.65" />
+      <stop offset="1" stopColor="#0284c7" stopOpacity="0.45" />
+    </linearGradient>
+    <linearGradient id={`${id}-soil`} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor="#e7cba9" />
+      <stop offset="1" stopColor="#c7a072" />
+    </linearGradient>
+  </defs>
+);
 
 export function UhDerivationDiag() {
   return (
-    <Illo title="Unit Hydrograph Concept: 1-cm Rainfall Excess to Direct Runoff" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <rect x="50" y="25" width="40" height="60" fill="#0284c7" stroke="#0369a1" />
-        <text x="56" y="58" fontSize="10" fill="#fff" fontWeight="bold">1.0 cm</text>
-        <text x="45" y="105" fontSize="9" fill="#0369a1" fontWeight="bold">D-h Excess Rain</text>
+    <Illo title="Unit Hydrograph Concept: 1-cm Rainfall Excess to Direct Runoff" kind="Animated Schematic">
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="uh" />
+        {/* Storm Block + Falling Rain */}
+        <rect x="35" y="25" width="56" height="58" rx="3" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5" />
+        <text x="63" y="57" fontSize="11" textAnchor="middle" fill="#fff" fontWeight="bold">1.0 cm</text>
+        <text x="63" y="98" fontSize="9.5" textAnchor="middle" fill="#0369a1" fontWeight="bold">D-h Excess Rain</text>
+        {[46, 58, 70, 82].map((rx, i) => (
+          <line key={i} className="anim-fall" style={{ animationDelay: (i * 0.28) + "s" }} x1={rx} y1="86" x2={rx - 3} y2="96" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" />
+        ))}
 
-        <path d="M 120,55 L 180,55" stroke="#64748b" strokeWidth="2" markerEnd="url(#arr)" strokeDasharray="3,2" />
-        <text x="130" y="45" fontSize="9" fill="#64748b">Transform</text>
+        {/* Animated Transfer Arrow */}
+        <path d="M 105,54 L 182,54" stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arr)" className="anim-flow" />
+        <text x="144" y="42" fontSize="9.5" textAnchor="middle" fill="#475569" fontWeight="600">Basin Transform</text>
 
-        {/* DRH Curve */}
-        <path d="M 200,120 Q 250,20 290,120 L 350,120" fill="none" stroke="#2563eb" strokeWidth="3" />
-        <line x1="200" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <circle cx="245" cy="48" r="4" fill="#dc2626" />
-        <text x="255" y="45" fontSize="10" fill="#dc2626" fontWeight="bold">Peak Qp = Up</text>
-        <text x="260" y="135" fontSize="9" fill="#64748b">Time Base tb</text>
-        <text x="360" y="60" fontSize="9" fill="#2563eb" fontWeight="bold">Direct Runoff Hydrograph</text>
-        <text x="360" y="75" fontSize="8" fill="#475569">Runoff Volume = 1 cm × Catchment Area</text>
+        {/* DRH Curve & Area Fill */}
+        <path d="M 205,130 Q 252,18 296,130 L 355,130 Z" fill="url(#uh-water)" />
+        <path d="M 205,130 Q 252,18 296,130 L 355,130" fill="none" stroke="#1d4ed8" strokeWidth="3" />
+        <line x1="198" y1="130" x2="515" y2="130" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <circle cx="251" cy="54" r="5" fill="#dc2626" className="anim-pulse" />
+        <text x="262" y="48" fontSize="10.5" fill="#dc2626" fontWeight="bold">Peak Qp = Up</text>
+        <text x="268" y="148" fontSize="9.5" textAnchor="middle" fill="#475569" fontWeight="600">Time Base tb</text>
+        <text x="366" y="62" fontSize="10.5" fill="#1e40af" fontWeight="bold">Direct Runoff Hydrograph (1 cm)</text>
+        <text x="366" y="79" fontSize="9" fill="#475569">Area under curve = 1 cm × Catchment Area</text>
+        <text x="366" y="94" fontSize="9" fill="#0369a1" fontWeight="600">Volume = 10⁴ · A (m³ for A in km²)</text>
       </svg>
     </Illo>
   );
@@ -620,23 +650,23 @@ export function UhDerivationDiag() {
 
 export function ScurveConcept() {
   return (
-    <Illo title="S-Curve Equilibrium Concept: Continuous Rainfall Inflow" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Asymptote */}
-        <line x1="40" y1="35" x2="460" y2="35" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="4,3" />
-        <text x="260" y="30" fontSize="9" fill="#dc2626" fontWeight="bold">Equilibrium Discharge Qe = 2.778 A / D (m³/s)</text>
+    <Illo title="S-Curve Equilibrium Concept: Continuous Rainfall Inflow" kind="Animated Schematic">
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="sc" />
+        <line x1="40" y1="36" x2="500" y2="36" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="5,3" />
+        <text x="260" y="27" fontSize="10" fill="#dc2626" fontWeight="bold">Equilibrium Discharge Qe = 2.778 · A / D (m³/s)</text>
 
-        {/* Stacked UHs */}
-        <path d="M 50,120 Q 80,60 110,120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="2,2" />
-        <path d="M 80,120 Q 110,60 140,120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="2,2" />
-        <path d="M 110,120 Q 140,60 170,120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="2,2" />
-        <path d="M 140,120 Q 170,60 200,120" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="2,2" />
+        {/* Stacked Lagged UHs */}
+        {[50, 82, 114, 146, 178].map((sx, idx) => (
+          <path key={sx} d={`M ${sx},128 Q ${sx + 32},62 ${sx + 64},128`} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3,2" />
+        ))}
 
-        {/* S-Curve */}
-        <path d="M 50,120 Q 120,45 220,35 L 460,35" fill="none" stroke="#ea580c" strokeWidth="3" />
-        <line x1="40" y1="120" x2="460" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <text x="140" y="55" fontSize="10" fill="#ea580c" fontWeight="bold">Cumulative S-Curve</text>
-        <text x="400" y="135" fontSize="9" fill="#64748b">Time (h)</text>
+        {/* Cumulative S-Curve with Flowing Pulse */}
+        <path d="M 50,128 Q 130,45 245,36 L 495,36" fill="none" stroke="#ea580c" strokeWidth="3.2" />
+        <path d="M 50,128 Q 130,45 245,36 L 495,36" fill="none" stroke="#fed7aa" strokeWidth="1.6" className="anim-flow" />
+        <line x1="40" y1="128" x2="505" y2="128" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <text x="148" y="54" fontSize="10.5" fill="#c2410c" fontWeight="bold">Cumulative S-Curve S(t)</text>
+        <text x="430" y="146" fontSize="9.5" fill="#475569">Time t (h)</text>
       </svg>
     </Illo>
   );
@@ -645,21 +675,20 @@ export function ScurveConcept() {
 export function DimHydrograph() {
   return (
     <Illo title="SCS Dimensionless Unit Hydrograph (q/qp vs t/tp)" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="50" y1="20" x2="50" y2="120" stroke="#64748b" strokeWidth="1.5" />
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="dim" />
+        <line x1="50" y1="128" x2="495" y2="128" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="50" y1="128" x2="50" y2="16" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
 
-        {/* Curvilinear curve */}
-        <path d="M 50,120 Q 130,20 180,20 Q 230,20 380,120" fill="none" stroke="#2563eb" strokeWidth="3" />
-        <circle cx="150" cy="20" r="4" fill="#dc2626" />
-        <text x="160" y="24" fontSize="9" fill="#dc2626" fontWeight="bold">Peak (1.0, 1.0)</text>
+        <path d="M 50,128 Q 130,22 178,22 Q 235,22 395,128 Z" fill="url(#dim-water)" opacity="0.45" />
+        <path d="M 50,128 Q 130,22 178,22 Q 235,22 395,128" fill="none" stroke="#2563eb" strokeWidth="3" />
+        <circle cx="152" cy="24" r="5" fill="#dc2626" className="anim-pulse" />
+        <text x="164" y="25" fontSize="10" fill="#dc2626" fontWeight="bold">Peak (t/tp = 1.0, q/qp = 1.0)</text>
 
-        {/* Equivalent Triangle */}
-        <polygon points="50,120 150,20 380,120" fill="none" stroke="#ca8a04" strokeWidth="1.5" strokeDasharray="3,3" />
-        <text x="270" y="55" fontSize="9" fill="#ca8a04" fontWeight="bold">SCS Equivalent Triangle</text>
-
-        <text x="20" y="25" fontSize="9" fill="#64748b">q/qp</text>
-        <text x="410" y="135" fontSize="9" fill="#64748b">t/tp</text>
+        <polygon points="50,128 152,24 395,128" fill="none" stroke="#ca8a04" strokeWidth="1.8" strokeDasharray="4,3" />
+        <text x="275" y="58" fontSize="9.5" fill="#a16207" fontWeight="bold">SCS Equivalent Triangle (Tb = 2.67 tp)</text>
+        <text x="24" y="24" fontSize="10" fill="#475569" fontWeight="600">q/qp</text>
+        <text x="455" y="146" fontSize="10" fill="#475569" fontWeight="600">t/tp</text>
       </svg>
     </Illo>
   );
@@ -667,27 +696,29 @@ export function DimHydrograph() {
 
 export function CascadeRoute() {
   return (
-    <Illo title="Nash's Conceptual Cascade of Linear Reservoirs" kind="Schematic">
-      <svg viewBox="0 0 500 120" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <g transform="translate(30, 35)">
-          <text x="-15" y="25" fontSize="9" fill="#2563eb" fontWeight="bold">Inflow I(t)</text>
-          <line x1="40" y1="20" x2="65" y2="20" stroke="#2563eb" strokeWidth="2" markerEnd="url(#arr)" />
+    <Illo title="Nash's Conceptual Cascade of Linear Reservoirs" kind="Animated Schematic">
+      <svg viewBox="0 0 540 130" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="cas" />
+        <g transform="translate(28, 38)">
+          <text x="0" y="24" fontSize="10" fill="#0369a1" fontWeight="bold">Inflow I(t)</text>
+          <line x1="56" y1="20" x2="88" y2="20" stroke="#0284c7" strokeWidth="2.5" className="anim-flow" markerEnd="url(#arr-blue)" />
 
-          <rect x="70" y="0" width="70" height="40" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.5" />
-          <text x="78" y="24" fontSize="9" fill="#1e40af" fontWeight="bold">Reservoir 1 (K)</text>
-          <line x1="140" y1="20" x2="165" y2="20" stroke="#2563eb" strokeWidth="2" markerEnd="url(#arr)" />
+          <rect x="92" y="-2" width="76" height="44" rx="5" fill="url(#cas-water)" stroke="#0284c7" strokeWidth="1.8" />
+          <text x="130" y="24" fontSize="10" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Res 1 (K)</text>
+          <line x1="168" y1="20" x2="196" y2="20" stroke="#0284c7" strokeWidth="2.5" className="anim-flow" markerEnd="url(#arr-blue)" />
 
-          <rect x="170" y="0" width="70" height="40" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.5" />
-          <text x="178" y="24" fontSize="9" fill="#1e40af" fontWeight="bold">Reservoir 2 (K)</text>
-          <line x1="240" y1="20" x2="265" y2="20" stroke="#2563eb" strokeWidth="2" strokeDasharray="2,2" />
+          <rect x="200" y="-2" width="76" height="44" rx="5" fill="url(#cas-water)" stroke="#0284c7" strokeWidth="1.8" />
+          <text x="238" y="24" fontSize="10" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Res 2 (K)</text>
+          <line x1="276" y1="20" x2="306" y2="20" stroke="#64748b" strokeWidth="2" className="anim-flow" />
 
-          <text x="275" y="24" fontSize="12" fill="#64748b">•••</text>
-          <line x1="295" y1="20" x2="315" y2="20" stroke="#2563eb" strokeWidth="2" markerEnd="url(#arr)" />
+          <text x="315" y="24" fontSize="13" fill="#64748b" fontWeight="bold">•••</text>
+          <line x1="336" y1="20" x2="360" y2="20" stroke="#0284c7" strokeWidth="2.5" className="anim-flow" markerEnd="url(#arr-blue)" />
 
-          <rect x="320" y="0" width="70" height="40" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.5" />
-          <text x="328" y="24" fontSize="9" fill="#1e40af" fontWeight="bold">Reservoir n (K)</text>
-          <line x1="390" y1="20" x2="420" y2="20" stroke="#2563eb" strokeWidth="2" markerEnd="url(#arr)" />
-          <text x="425" y="25" fontSize="9" fill="#2563eb" fontWeight="bold">Outflow Q(t)</text>
+          <rect x="364" y="-2" width="76" height="44" rx="5" fill="url(#cas-water)" stroke="#0284c7" strokeWidth="1.8" />
+          <text x="402" y="24" fontSize="10" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Res n (K)</text>
+          <line x1="440" y1="20" x2="466" y2="20" stroke="#0284c7" strokeWidth="2.5" className="anim-flow" markerEnd="url(#arr-blue)" />
+          <text x="472" y="24" fontSize="10" fill="#0369a1" fontWeight="bold">u(t)</text>
+          <text x="250" y="66" fontSize="9.5" textAnchor="middle" fill="#475569">Storage S = K·O in each identical reservoir ⇒ Lag = n·K</text>
         </g>
       </svg>
     </Illo>
@@ -696,25 +727,22 @@ export function CascadeRoute() {
 
 export function WedgeStorage() {
   return (
-    <Illo title="Prism and Wedge Storage Components in Channel Reach" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* River Bed */}
-        <line x1="40" y1="120" x2="460" y2="120" stroke="#78350f" strokeWidth="4" />
-        <text x="40" y="135" fontSize="8" fill="#78350f" fontWeight="bold">River Channel Bed</text>
+    <Illo title="Prism and Wedge Storage Components in Channel Reach" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="wd" />
+        <line x1="45" y1="126" x2="495" y2="126" stroke="#78350f" strokeWidth="4.5" strokeLinecap="round" />
+        <text x="50" y="144" fontSize="9.5" fill="#78350f" fontWeight="bold">River Channel Bed Slope</text>
 
-        {/* Prism storage (outflow controlled, rectangular) */}
-        <polygon points="60,65 440,65 440,120 60,120" fill="#bae6fd" opacity="0.6" stroke="#0284c7" strokeWidth="1.5" />
-        <text x="210" y="95" fontSize="9" fill="#0369a1" fontWeight="bold">Prism Storage = K · O</text>
+        <polygon points="75,70 465,70 465,126 75,126" fill="url(#wd-water)" stroke="#0284c7" strokeWidth="1.5" />
+        <text x="270" y="102" fontSize="10.5" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Prism Storage = K · O</text>
 
-        {/* Wedge storage (inflow surge, triangular) */}
-        <polygon points="60,30 440,65 60,65" fill="#fde047" opacity="0.6" stroke="#ca8a04" strokeWidth="1.5" />
-        <text x="120" y="52" fontSize="9" fill="#854d0e" fontWeight="bold">Wedge Storage = K · x · (I - O)</text>
+        <polygon points="75,30 465,70 75,70" fill="#fde047" opacity="0.65" stroke="#ca8a04" strokeWidth="1.5" />
+        <text x="195" y="57" fontSize="10" textAnchor="middle" fill="#854d0e" fontWeight="bold">Positive Wedge = K·x·(I − O)</text>
 
-        {/* Water Flow Arrows */}
-        <line x1="20" y1="30" x2="55" y2="30" stroke="#2563eb" strokeWidth="3" markerEnd="url(#arr)" />
-        <text x="10" y="24" fontSize="9" fill="#2563eb" fontWeight="bold">Inflow I</text>
-        <line x1="445" y1="65" x2="480" y2="65" stroke="#2563eb" strokeWidth="3" markerEnd="url(#arr)" />
-        <text x="445" y="58" fontSize="9" fill="#2563eb" fontWeight="bold">Outflow O</text>
+        <line x1="20" y1="30" x2="68" y2="30" stroke="#0284c7" strokeWidth="3" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <text x="12" y="21" fontSize="10" fill="#0369a1" fontWeight="bold">Inflow I</text>
+        <line x1="470" y1="70" x2="520" y2="70" stroke="#0284c7" strokeWidth="3" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <text x="472" y="59" fontSize="10" fill="#0369a1" fontWeight="bold">Outflow O</text>
       </svg>
     </Illo>
   );
@@ -722,28 +750,25 @@ export function WedgeStorage() {
 
 export function BridgePier() {
   return (
-    <Illo title="River Gauging Station & Bridge Cross-Section" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Bridge Deck */}
-        <rect x="30" y="20" width="440" height="15" fill="#64748b" stroke="#334155" />
-        <text x="220" y="31" fontSize="9" fill="#fff" fontWeight="bold">Bridge Deck</text>
+    <Illo title="River Gauging Station & Bridge Cross-Section" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="bp" />
+        <rect x="30" y="20" width="480" height="16" rx="2" fill="#64748b" stroke="#334155" />
+        <text x="270" y="32" fontSize="10" textAnchor="middle" fill="#fff" fontWeight="bold">Gauging Bridge Deck</text>
 
-        {/* Piers */}
-        <rect x="140" y="35" width="20" height="90" fill="#94a3b8" stroke="#475569" />
-        <rect x="340" y="35" width="20" height="90" fill="#94a3b8" stroke="#475569" />
+        <rect x="145" y="36" width="22" height="96" fill="#94a3b8" stroke="#475569" />
+        <rect x="375" y="36" width="22" height="96" fill="#94a3b8" stroke="#475569" />
 
-        {/* Water Body */}
-        <path d="M 40,75 Q 250,70 460,75 L 460,125 L 40,125 Z" fill="#38bdf8" opacity="0.5" />
-        <line x1="40" y1="75" x2="460" y2="75" stroke="#0284c7" strokeWidth="2" className="anim-flow" />
+        <path d="M 40,78 Q 270,73 500,78 L 500,132 L 40,132 Z" fill="url(#bp-water)" />
+        <line x1="40" y1="78" x2="500" y2="78" stroke="#0284c7" strokeWidth="2.2" className="anim-flow" />
 
-        {/* Staff Gauge attached to pier */}
-        <rect x="160" y="45" width="6" height="70" fill="#fef08a" stroke="#ca8a04" />
-        <text x="170" y="65" fontSize="8" fill="#ca8a04" fontWeight="bold">Staff Gauge</text>
+        <rect x="167" y="46" width="8" height="76" fill="#fef08a" stroke="#ca8a04" />
+        <text x="182" y="66" fontSize="9.5" fill="#a16207" fontWeight="bold">Staff Gauge</text>
 
-        {/* Cableway / Crane */}
-        <line x1="330" y1="35" x2="330" y2="90" stroke="#334155" strokeWidth="1.5" />
-        <circle cx="330" cy="90" r="5" fill="#dc2626" />
-        <text x="260" y="95" fontSize="8" fill="#dc2626" fontWeight="bold">Current Meter Sinker</text>
+        <line x1="340" y1="36" x2="340" y2="96" stroke="#334155" strokeWidth="1.8" />
+        <circle cx="340" cy="96" r="5.5" fill="#dc2626" className="anim-pulse" />
+        <text x="225" y="99" fontSize="9.5" fill="#dc2626" fontWeight="bold">Suspended Current Meter</text>
+        <line x1="35" y1="132" x2="505" y2="132" stroke="#78350f" strokeWidth="3.5" />
       </svg>
     </Illo>
   );
@@ -751,30 +776,32 @@ export function BridgePier() {
 
 export function VelocityProfile() {
   return (
-    <Illo title="Vertical Velocity Profile & Current Meter Sampling Depths" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="60" y1="25" x2="440" y2="25" stroke="#0284c7" strokeWidth="2" strokeDasharray="4,2" />
-        <text x="70" y="20" fontSize="8" fill="#0284c7">Water Surface (y = d)</text>
+    <Illo title="Vertical Velocity Profile & Current Meter Sampling Depths" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="vp" />
+        <line x1="55" y1="24" x2="485" y2="24" stroke="#0284c7" strokeWidth="2" className="anim-flow-slow" />
+        <text x="65" y="18" fontSize="9.5" fill="#0369a1" fontWeight="600">Water Surface (d = 0)</text>
 
-        <line x1="60" y1="125" x2="440" y2="125" stroke="#78350f" strokeWidth="3" />
-        <text x="70" y="137" fontSize="8" fill="#78350f">Channel Bed (y = 0)</text>
+        <line x1="55" y1="132" x2="485" y2="132" stroke="#78350f" strokeWidth="3.5" />
+        <text x="65" y="148" fontSize="9.5" fill="#78350f" fontWeight="600">Channel Bed (d = y)</text>
 
-        {/* Velocity Parabolic Profile */}
-        <path d="M 120,125 Q 260,120 280,35 L 275,25" fill="none" stroke="#2563eb" strokeWidth="3" />
-        <text x="285" y="30" fontSize="9" fill="#2563eb" fontWeight="bold">Surface Velocity vs</text>
+        <line x1="120" y1="24" x2="120" y2="132" stroke="#94a3b8" strokeWidth="1.2" />
+        {[38, 60, 82, 104].map((yy, i) => (
+          <line key={yy} x1="120" y1={yy} x2={288 - i * 28} y2={yy} stroke="#38bdf8" strokeWidth="1.6" className="anim-flow" markerEnd="url(#arr-blue)" />
+        ))}
+        <path d="M 120,132 Q 268,125 292,36 L 285,24" fill="none" stroke="#1d4ed8" strokeWidth="3" />
+        <text x="296" y="29" fontSize="9.5" fill="#1d4ed8" fontWeight="bold">Surface Velocity vs</text>
 
-        {/* Sampling Points */}
-        <circle cx="270" cy="45" r="4" fill="#dc2626" />
-        <text x="280" y="49" fontSize="8" fill="#dc2626" fontWeight="bold">0.2d (v0.2)</text>
+        <circle cx="282" cy="46" r="4.5" fill="#dc2626" />
+        <text x="294" y="50" fontSize="9.5" fill="#dc2626" fontWeight="bold">0.2d (v₀.₂)</text>
+        <circle cx="246" cy="86" r="5" fill="#16a34a" className="anim-pulse" />
+        <text x="258" y="90" fontSize="9.5" fill="#15803d" fontWeight="bold">0.6d (v₀.₆ ≈ v̄)</text>
+        <circle cx="195" cy="110" r="4.5" fill="#dc2626" />
+        <text x="207" y="114" fontSize="9.5" fill="#dc2626" fontWeight="bold">0.8d (v₀.₈)</text>
 
-        <circle cx="235" cy="85" r="4" fill="#16a34a" />
-        <text x="245" y="89" fontSize="8" fill="#16a34a" fontWeight="bold">0.6d (v0.6 ≈ v_mean)</text>
-
-        <circle cx="185" cy="105" r="4" fill="#dc2626" />
-        <text x="195" y="109" fontSize="8" fill="#dc2626" fontWeight="bold">0.8d (v0.8)</text>
-
-        <text x="350" y="80" fontSize="9" fill="#475569">Two-point average:</text>
-        <text x="350" y="95" fontSize="10" fill="#0f172a" fontWeight="bold">v_mean = (v0.2 + v0.8) / 2</text>
+        <rect x="368" y="64" width="155" height="44" rx="5" fill="#fff" stroke="#cbd5e1" />
+        <text x="378" y="82" fontSize="9.5" fill="#475569">Two-point method (d &gt; 0.6 m):</text>
+        <text x="378" y="98" fontSize="10.5" fill="#0f172a" fontWeight="bold">v̄ = (v₀.₂ + v₀.₈) / 2</text>
       </svg>
     </Illo>
   );
@@ -783,20 +810,18 @@ export function VelocityProfile() {
 export function MidSection() {
   return (
     <Illo title="Mid-Section Method for Stream Discharge Gauging" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* River Bed Profile */}
-        <path d="M 40,40 Q 120,125 250,130 Q 380,125 460,40 Z" fill="#38bdf8" opacity="0.3" stroke="#0284c7" />
-
-        {/* Vertical Panels */}
-        {[130, 200, 270, 340].map((x, idx) => (
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="ms" />
+        <path d="M 40,42 Q 125,130 270,134 Q 415,130 500,42 Z" fill="url(#ms-water)" stroke="#0284c7" strokeWidth="2" />
+        {[140, 225, 310, 395].map((x, idx) => (
           <g key={x}>
-            <line x1={x} y1="40" x2={x} y2="125" stroke="#334155" strokeWidth="1.5" strokeDasharray="3,2" />
-            <rect x={x - 20} y="40" width="40" height="80" fill="none" stroke="#2563eb" strokeWidth="1" strokeDasharray="2,2" />
-            <text x={x - 6} y="32" fontSize="9" fill="#1e293b" fontWeight="bold">x{idx + 1}</text>
+            <line x1={x} y1="42" x2={x} y2="128" stroke="#1e293b" strokeWidth="1.8" strokeDasharray="3,2" />
+            <rect x={x - 32} y="42" width="64" height="82" fill={idx === 1 ? "rgba(250, 204, 21, 0.25)" : "none"} stroke="#2563eb" strokeWidth="1.2" strokeDasharray="2,2" />
+            <circle cx={x} cy="92" r="3.5" fill="#dc2626" />
+            <text x={x - 7} y="34" fontSize="10" fill="#1e293b" fontWeight="bold">x{idx + 1}</text>
           </g>
         ))}
-
-        <text x="180" y="145" fontSize="9" fill="#0f172a" fontWeight="bold">Panel Width W = (x_{'{i+1}'} - x_{'{i-1}'}) / 2</text>
+        <text x="270" y="150" fontSize="10" textAnchor="middle" fill="#0f172a" fontWeight="bold">Panel Width Wᵢ = (xᵢ₊₁ − xᵢ₋₁) / 2   |   ΔQᵢ = Wᵢ · yᵢ · v̄ᵢ</text>
       </svg>
     </Illo>
   );
@@ -804,29 +829,23 @@ export function MidSection() {
 
 export function SlopeArea() {
   return (
-    <Illo title="Slope-Area Method: High Water Marks & Energy Slope" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Ground */}
-        <line x1="40" y1="120" x2="460" y2="140" stroke="#78350f" strokeWidth="4" />
+    <Illo title="Slope-Area Method: High Water Marks & Energy Slope" kind="Animated Schematic">
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="sa" />
+        <line x1="40" y1="125" x2="500" y2="146" stroke="#78350f" strokeWidth="4.5" />
+        <line x1="65" y1="54" x2="475" y2="94" stroke="#0284c7" strokeWidth="2.8" className="anim-flow" />
+        <text x="270" y="64" fontSize="10" textAnchor="middle" fill="#0369a1" fontWeight="bold">High-Water Surface Slope Sw</text>
 
-        {/* Water Surface */}
-        <line x1="60" y1="55" x2="440" y2="90" stroke="#0284c7" strokeWidth="2.5" />
-        <text x="180" y="65" fontSize="9" fill="#0284c7" fontWeight="bold">Water Surface Slope S_w</text>
+        <line x1="115" y1="34" x2="115" y2="128" stroke="#dc2626" strokeWidth="2" strokeDasharray="3,3" />
+        <text x="115" y="26" fontSize="10" textAnchor="middle" fill="#dc2626" fontWeight="bold">Section 1 (A₁)</text>
 
-        {/* Section 1 */}
-        <line x1="100" y1="35" x2="100" y2="125" stroke="#dc2626" strokeWidth="2" strokeDasharray="3,3" />
-        <text x="80" y="30" fontSize="9" fill="#dc2626" fontWeight="bold">Section 1 (A1)</text>
+        <line x1="425" y1="68" x2="425" y2="142" stroke="#dc2626" strokeWidth="2" strokeDasharray="3,3" />
+        <text x="425" y="60" fontSize="10" textAnchor="middle" fill="#dc2626" fontWeight="bold">Section 2 (A₂)</text>
 
-        {/* Section 2 */}
-        <line x1="400" y1="65" x2="400" y2="137" stroke="#dc2626" strokeWidth="2" strokeDasharray="3,3" />
-        <text x="380" y="60" fontSize="9" fill="#dc2626" fontWeight="bold">Section 2 (A2)</text>
-
-        {/* Head Loss Indicator */}
-        <line x1="100" y1="45" x2="400" y2="45" stroke="#64748b" strokeWidth="1" strokeDasharray="2,2" />
-        <line x1="400" y1="45" x2="400" y2="85" stroke="#16a34a" strokeWidth="2" />
-        <text x="408" y="70" fontSize="9" fill="#16a34a" fontWeight="bold">Head Loss h_f</text>
-
-        <text x="180" y="115" fontSize="9" fill="#475569">Manning: Q = (1/n) · A · R^(2/3) · Sf^(1/2)</text>
+        <line x1="115" y1="42" x2="425" y2="42" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3,2" />
+        <line x1="425" y1="42" x2="425" y2="88" stroke="#16a34a" strokeWidth="2.5" markerEnd="url(#arr)" />
+        <text x="435" y="70" fontSize="10" fill="#15803d" fontWeight="bold">Head Loss hf</text>
+        <text x="270" y="114" fontSize="10" textAnchor="middle" fill="#334155" fontWeight="600">Q = √(K₁ K₂) · √(hf / L)</text>
       </svg>
     </Illo>
   );
@@ -835,21 +854,19 @@ export function SlopeArea() {
 export function RatingControls() {
   return (
     <Illo title="Stage-Discharge Rating Curve: Section Control vs Channel Control" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="50" y1="20" x2="50" y2="120" stroke="#64748b" strokeWidth="1.5" />
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="rc" />
+        <line x1="55" y1="130" x2="495" y2="130" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="55" y1="130" x2="55" y2="20" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
 
-        {/* Curve with break in slope */}
-        <path d="M 50,120 Q 120,95 180,80 Q 280,60 420,25" fill="none" stroke="#2563eb" strokeWidth="3" />
+        <path d="M 55,130 Q 130,98 195,82 Q 305,60 465,24" fill="none" stroke="#2563eb" strokeWidth="3.2" />
+        <circle cx="195" cy="82" r="5.5" fill="#dc2626" className="anim-pulse" />
+        <text x="206" y="88" fontSize="9.5" fill="#dc2626" fontWeight="bold">Control Shift Transition</text>
 
-        <circle cx="180" cy="80" r="5" fill="#dc2626" />
-        <text x="190" y="85" fontSize="9" fill="#dc2626" fontWeight="bold">Transition Level</text>
-
-        <text x="90" y="110" fontSize="8" fill="#ca8a04" fontWeight="bold">Section Control (Rock Riffle, Weir)</text>
-        <text x="270" y="45" fontSize="8" fill="#0284c7" fontWeight="bold">Channel Control (Channel Roughness & Floodplain)</text>
-
-        <text x="20" y="25" fontSize="9" fill="#64748b">Stage G</text>
-        <text x="420" y="135" fontSize="9" fill="#64748b">Discharge Q</text>
+        <text x="85" y="116" fontSize="9" fill="#a16207" fontWeight="bold">Section Control (Riffle / Weir)</text>
+        <text x="285" y="42" fontSize="9" fill="#0369a1" fontWeight="bold">Channel Control (Friction &amp; Slope)</text>
+        <text x="16" y="26" fontSize="10" fill="#475569" fontWeight="600">Stage G</text>
+        <text x="450" y="148" fontSize="10" fill="#475569" fontWeight="600">Discharge Q</text>
       </svg>
     </Illo>
   );
@@ -857,25 +874,22 @@ export function RatingControls() {
 
 export function LoopRatingDiag() {
   return (
-    <Illo title="Jones Formula Hysteresis Loop in Unsteady Flood Flow" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="50" y1="20" x2="50" y2="120" stroke="#64748b" strokeWidth="1.5" />
+    <Illo title="Jones Formula Hysteresis Loop in Unsteady Flood Flow" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="lr" />
+        <line x1="55" y1="130" x2="495" y2="130" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="55" y1="130" x2="55" y2="20" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
 
-        {/* Normal Steady Rating Curve */}
-        <path d="M 50,120 Q 220,70 420,30" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3,3" />
-        <text x="320" y="65" fontSize="8" fill="#64748b">Steady Rating Q_norm</text>
+        <path d="M 55,130 Q 245,75 465,28" fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="4,3" />
+        <text x="355" y="72" fontSize="9.5" fill="#64748b" fontWeight="600">Steady Normal Rating Qn</text>
 
-        {/* Hysteresis Loop */}
-        <path d="M 50,120 Q 200,45 360,25 Q 440,30 420,30 Q 300,85 50,120 Z" fill="#dbeafe" opacity="0.4" stroke="#2563eb" strokeWidth="2.5" />
+        <path d="M 55,130 Q 220,42 395,24 Q 478,28 465,28 Q 335,92 55,130 Z" fill="#bfdbfe" opacity="0.45" stroke="#2563eb" strokeWidth="2.6" />
+        <path d="M 100,104 Q 240,40 390,26" fill="none" stroke="#dc2626" strokeWidth="2" className="anim-flow" markerEnd="url(#arr-red)" />
+        <text x="200" y="38" fontSize="9.5" fill="#dc2626" fontWeight="bold">Rising Limb (dh/dt &gt; 0 ⇒ Q &gt; Qn)</text>
+        <text x="245" y="108" fontSize="9.5" fill="#15803d" fontWeight="bold">Falling Limb (dh/dt &lt; 0 ⇒ Q &lt; Qn)</text>
 
-        {/* Rising limb marker */}
-        <text x="210" y="40" fontSize="9" fill="#dc2626" fontWeight="bold">Rising Limb (dh/dt &gt; 0, Higher Q)</text>
-        {/* Falling limb marker */}
-        <text x="220" y="100" fontSize="9" fill="#16a34a" fontWeight="bold">Falling Limb (dh/dt &lt; 0, Lower Q)</text>
-
-        <text x="20" y="25" fontSize="9" fill="#64748b">Stage G</text>
-        <text x="420" y="135" fontSize="9" fill="#64748b">Discharge Q</text>
+        <text x="16" y="26" fontSize="10" fill="#475569" fontWeight="600">Stage G</text>
+        <text x="450" y="148" fontSize="10" fill="#475569" fontWeight="600">Discharge Q</text>
       </svg>
     </Illo>
   );
@@ -883,26 +897,23 @@ export function LoopRatingDiag() {
 
 export function DilutionGauging() {
   return (
-    <Illo title="Chemical Dilution Gauging & Tracer Mass Balance" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Stream */}
-        <path d="M 40,40 Q 250,55 460,40 L 460,105 Q 250,120 40,105 Z" fill="#38bdf8" opacity="0.4" />
-        <line x1="40" y1="72" x2="460" y2="72" stroke="#0284c7" strokeWidth="2" className="anim-flow" />
+    <Illo title="Chemical Dilution Gauging & Tracer Mass Balance" kind="Animated Schematic">
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="dg" />
+        <path d="M 40,42 Q 270,56 500,42 L 500,108 Q 270,122 40,108 Z" fill="url(#dg-water)" />
+        <line x1="40" y1="75" x2="500" y2="75" stroke="#0284c7" strokeWidth="2.2" className="anim-flow" />
 
-        {/* Injection Point */}
-        <circle cx="90" cy="50" r="5" fill="#dc2626" />
-        <line x1="90" y1="20" x2="90" y2="45" stroke="#dc2626" strokeWidth="2" markerEnd="url(#arr)" />
-        <text x="60" y="15" fontSize="9" fill="#dc2626" fontWeight="bold">Tracer Injection (q, C1)</text>
+        <circle cx="95" cy="52" r="5.5" fill="#dc2626" className="anim-pulse" />
+        <line x1="95" y1="18" x2="95" y2="44" stroke="#dc2626" strokeWidth="2.2" markerEnd="url(#arr-red)" />
+        <text x="42" y="14" fontSize="9.5" fill="#dc2626" fontWeight="bold">Tracer Injection (q, C₁)</text>
 
-        {/* Mixing zone */}
-        <text x="180" y="65" fontSize="8" fill="#475569">Mixing Length L &gt; 10 W</text>
+        <ellipse cx="235" cy="75" rx="75" ry="18" fill="#f97316" opacity="0.22" className="anim-pulse" />
+        <text x="245" y="64" fontSize="9.5" textAnchor="middle" fill="#475569" fontWeight="600">Complete Mixing Length Lm &gt; 10 W</text>
 
-        {/* Sampling Station */}
-        <circle cx="390" cy="90" r="5" fill="#16a34a" />
-        <line x1="390" y1="95" x2="390" y2="125" stroke="#16a34a" strokeWidth="2" />
-        <text x="350" y="135" fontSize="9" fill="#16a34a" fontWeight="bold">Sampling (C2)</text>
-
-        <text x="200" y="100" fontSize="9" fill="#0f172a" fontWeight="bold">Q = q · (C1 - C2) / (C2 - C0)</text>
+        <circle cx="425" cy="96" r="5.5" fill="#16a34a" />
+        <line x1="425" y1="102" x2="425" y2="132" stroke="#16a34a" strokeWidth="2.2" />
+        <text x="365" y="145" fontSize="9.5" fill="#15803d" fontWeight="bold">Uniform Plateau C₂</text>
+        <text x="245" y="98" fontSize="10.5" textAnchor="middle" fill="#0f172a" fontWeight="bold">Q = q · (C₁ − C₂) / (C₂ − C₀)</text>
       </svg>
     </Illo>
   );
@@ -910,30 +921,25 @@ export function DilutionGauging() {
 
 export function ReservoirSediment() {
   return (
-    <Illo title="Reservoir Sedimentation Dynamics (Delta, Foreset, Bottomset Beds)" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Valley Bottom & Dam */}
-        <line x1="40" y1="80" x2="420" y2="135" stroke="#78350f" strokeWidth="3" />
-        <polygon points="420,135 440,40 460,135" fill="#64748b" stroke="#334155" />
-        <text x="430" y="32" fontSize="9" fill="#334155" fontWeight="bold">Dam</text>
+    <Illo title="Reservoir Sedimentation Dynamics (Delta, Foreset, Bottomset Beds)" kind="Animated Schematic">
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="rs" />
+        <line x1="35" y1="78" x2="445" y2="142" stroke="#78350f" strokeWidth="3.5" />
+        <polygon points="445,142 465,38 485,142" fill="#64748b" stroke="#334155" strokeWidth="1.5" />
+        <text x="465" y="30" fontSize="10" textAnchor="middle" fill="#334155" fontWeight="bold">Dam</text>
 
-        {/* Water Pool */}
-        <polygon points="120,55 440,55 420,135 120,85" fill="#38bdf8" opacity="0.35" />
-        <line x1="120" y1="55" x2="440" y2="55" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4,2" />
-        <text x="220" y="50" fontSize="8" fill="#0284c7">Full Reservoir Level (FRL)</text>
+        <polygon points="118,56 462,56 445,142 118,91" fill="url(#rs-water)" />
+        <line x1="118" y1="56" x2="462" y2="56" stroke="#0284c7" strokeWidth="2" className="anim-flow-slow" />
+        <text x="290" y="48" fontSize="9.5" textAnchor="middle" fill="#0369a1" fontWeight="bold">Full Reservoir Level (FRL)</text>
 
-        {/* Sediment Layers */}
-        {/* Topset */}
-        <polygon points="40,80 180,85 170,95 40,90" fill="#ca8a04" opacity="0.8" />
-        <text x="60" y="75" fontSize="8" fill="#854d0e" fontWeight="bold">Topset Bed (Coarse Gravel)</text>
+        <polygon points="35,78 192,85 182,101 35,91" fill="#ca8a04" opacity="0.85" />
+        <text x="44" y="72" fontSize="9" fill="#854d0e" fontWeight="bold">Topset (Gravel)</text>
 
-        {/* Foreset */}
-        <polygon points="180,85 270,115 250,125 170,95" fill="#eab308" opacity="0.8" />
-        <text x="200" y="105" fontSize="8" fill="#713f12" fontWeight="bold">Foreset Bed (Sand)</text>
+        <polygon points="192,85 292,118 272,130 182,101" fill="#eab308" opacity="0.85" />
+        <text x="204" y="106" fontSize="9" fill="#713f12" fontWeight="bold">Foreset (Sand)</text>
 
-        {/* Bottomset */}
-        <polygon points="270,115 420,135 420,130 250,125" fill="#a16207" opacity="0.8" />
-        <text x="310" y="125" fontSize="8" fill="#fff" fontWeight="bold">Bottomset (Silt/Clay)</text>
+        <polygon points="292,118 445,142 445,136 272,130" fill="#a16207" opacity="0.85" />
+        <text x="330" y="128" fontSize="9" fill="#fef3c7" fontWeight="bold">Bottomset (Silt/Clay)</text>
       </svg>
     </Illo>
   );
@@ -941,27 +947,26 @@ export function ReservoirSediment() {
 
 export function SoilMoistureZones() {
   return (
-    <Illo title="Subsurface Hydrologic Strata: Unsaturated Vadose Zone to Groundwater" kind="Schematic">
-      <svg viewBox="0 0 500 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* 1. Soil Water Zone */}
-        <rect x="50" y="20" width="400" height="30" fill="#d97706" opacity="0.3" stroke="#b45309" />
-        <text x="60" y="38" fontSize="9" fill="#b45309" fontWeight="bold">1. Soil Water Zone (Transpiration by Plant Roots, Pellicular Moisture)</text>
+    <Illo title="Subsurface Hydrologic Strata: Unsaturated Vadose Zone to Groundwater" kind="Animated Schematic">
+      <svg viewBox="0 0 540 175" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="smz" />
+        {[120, 210, 300, 390].map((dx, i) => (
+          <line key={dx} className="anim-fall" style={{ animationDelay: (i * 0.35) + "s" }} x1={dx} y1="6" x2={dx} y2="20" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" />
+        ))}
+        <rect x="40" y="22" width="460" height="32" fill="#d97706" opacity="0.28" stroke="#b45309" />
+        <text x="54" y="42" fontSize="10" fill="#92400e" fontWeight="bold">1. Soil Water Zone (Root uptake &amp; transpiration)</text>
 
-        {/* 2. Intermediate Vadose Zone */}
-        <rect x="50" y="50" width="400" height="35" fill="#fde047" opacity="0.3" stroke="#ca8a04" />
-        <text x="60" y="70" fontSize="9" fill="#854d0e" fontWeight="bold">2. Intermediate Zone (Gravitational Infiltration to Water Table)</text>
+        <rect x="40" y="54" width="460" height="36" fill="#fde047" opacity="0.28" stroke="#ca8a04" />
+        <text x="54" y="76" fontSize="10" fill="#854d0e" fontWeight="bold">2. Intermediate Vadose Zone (Gravitational percolation)</text>
 
-        {/* 3. Capillary Fringe */}
-        <rect x="50" y="85" width="400" height="20" fill="#38bdf8" opacity="0.4" stroke="#0284c7" strokeDasharray="3,2" />
-        <text x="60" y="98" fontSize="9" fill="#0369a1" fontWeight="bold">3. Capillary Fringe (Sub-atmospheric Suction Lift Above Table)</text>
+        <rect x="40" y="90" width="460" height="24" fill="#38bdf8" opacity="0.38" stroke="#0284c7" strokeDasharray="3,2" />
+        <text x="54" y="106" fontSize="10" fill="#0369a1" fontWeight="bold">3. Capillary Fringe (Suction tension rise above water table)</text>
 
-        {/* 4. Saturated Zone */}
-        <rect x="50" y="105" width="400" height="40" fill="#0284c7" opacity="0.6" stroke="#0369a1" />
-        <text x="60" y="128" fontSize="9" fill="#fff" fontWeight="bold">4. Saturated Groundwater Zone (Phreatic Aquifer, Positive Pressure)</text>
+        <rect x="40" y="114" width="460" height="44" fill="#0284c7" opacity="0.65" stroke="#0369a1" />
+        <text x="54" y="140" fontSize="10" fill="#fff" fontWeight="bold">4. Phreatic / Saturated Zone (Groundwater above atmospheric pressure)</text>
 
-        {/* Water Table Symbol */}
-        <line x1="45" y1="105" x2="455" y2="105" stroke="#dc2626" strokeWidth="2" strokeDasharray="4,2" />
-        <text x="360" y="102" fontSize="9" fill="#dc2626" fontWeight="bold">∇ Water Table</text>
+        <line x1="35" y1="114" x2="505" y2="114" stroke="#dc2626" strokeWidth="2.2" className="anim-flow" />
+        <text x="415" y="108" fontSize="10" fill="#dc2626" fontWeight="bold">∇ Water Table</text>
       </svg>
     </Illo>
   );
@@ -969,34 +974,30 @@ export function SoilMoistureZones() {
 
 export function DarcyExperiment() {
   return (
-    <Illo title="Virtual Darcy Sand Permeameter Column" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Permeameter Cylinder */}
-        <rect x="180" y="45" width="160" height="50" fill="#e2e8f0" stroke="#334155" strokeWidth="2" />
-        <rect x="200" y="47" width="120" height="46" fill="#ca8a04" opacity="0.5" />
-        <text x="220" y="73" fontSize="9" fill="#713f12" fontWeight="bold">Sand Sample (Area A, Length L)</text>
+    <Illo title="Virtual Darcy Sand Permeameter Column" kind="Animated Schematic">
+      <svg viewBox="0 0 540 165" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="dc" />
+        <rect x="175" y="50" width="190" height="54" rx="4" fill="#e2e8f0" stroke="#334155" strokeWidth="2" />
+        <rect x="200" y="52" width="140" height="50" fill="url(#dc-soil)" />
+        <text x="270" y="81" fontSize="10" textAnchor="middle" fill="#713f12" fontWeight="bold">Sand Sample (Area A, Length L)</text>
 
-        {/* Piezometer 1 */}
-        <line x1="220" y1="45" x2="220" y2="15" stroke="#0284c7" strokeWidth="2" />
-        <rect x="216" y="25" width="8" height="20" fill="#38bdf8" />
-        <text x="210" y="12" fontSize="8" fill="#0284c7" fontWeight="bold">h1</text>
+        <line x1="225" y1="50" x2="225" y2="16" stroke="#0284c7" strokeWidth="2" />
+        <rect x="220" y="24" width="10" height="26" fill="#38bdf8" />
+        <text x="210" y="14" fontSize="9.5" fill="#0284c7" fontWeight="bold">h₁</text>
 
-        {/* Piezometer 2 */}
-        <line x1="300" y1="45" x2="300" y2="15" stroke="#0284c7" strokeWidth="2" />
-        <rect x="296" y="35" width="8" height="10" fill="#38bdf8" />
-        <text x="290" y="12" fontSize="8" fill="#0284c7" fontWeight="bold">h2</text>
+        <line x1="315" y1="50" x2="315" y2="16" stroke="#0284c7" strokeWidth="2" />
+        <rect x="310" y="38" width="10" height="12" fill="#38bdf8" />
+        <text x="302" y="14" fontSize="9.5" fill="#0284c7" fontWeight="bold">h₂</text>
 
-        {/* Head difference */}
-        <line x1="230" y1="25" x2="290" y2="25" stroke="#dc2626" strokeWidth="1" strokeDasharray="2,2" />
-        <text x="245" y="22" fontSize="8" fill="#dc2626" fontWeight="bold">Δh = h1 - h2</text>
+        <line x1="234" y1="26" x2="310" y2="26" stroke="#dc2626" strokeWidth="1.4" strokeDasharray="3,2" />
+        <text x="272" y="21" fontSize="9.5" textAnchor="middle" fill="#dc2626" fontWeight="bold">Δh = h₁ − h₂</text>
 
-        {/* Inflow and Outflow */}
-        <line x1="140" y1="70" x2="175" y2="70" stroke="#0284c7" strokeWidth="3" markerEnd="url(#arr)" />
-        <text x="145" y="62" fontSize="9" fill="#0284c7" fontWeight="bold">Q In</text>
-        <line x1="345" y1="70" x2="380" y2="70" stroke="#0284c7" strokeWidth="3" markerEnd="url(#arr)" />
-        <text x="350" y="62" fontSize="9" fill="#0284c7" fontWeight="bold">Q Out</text>
+        <line x1="125" y1="77" x2="170" y2="77" stroke="#0284c7" strokeWidth="3" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <text x="122" y="67" fontSize="10" fill="#0369a1" fontWeight="bold">Q In</text>
+        <line x1="370" y1="77" x2="418" y2="77" stroke="#0284c7" strokeWidth="3" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <text x="380" y="67" fontSize="10" fill="#0369a1" fontWeight="bold">Q Out</text>
 
-        <text x="170" y="125" fontSize="9" fill="#0f172a" fontWeight="bold">Darcy's Law: Q = K · A · (Δh / L)</text>
+        <text x="270" y="136" fontSize="10.5" textAnchor="middle" fill="#0f172a" fontWeight="bold">Darcy&apos;s Law: Q = K · A · (Δh / L)</text>
       </svg>
     </Illo>
   );
@@ -1005,24 +1006,22 @@ export function DarcyExperiment() {
 export function AquiferCross() {
   return (
     <Illo title="Confined vs Unconfined Aquifer Cross-Section" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Unconfined section on left */}
-        <rect x="40" y="25" width="200" height="100" fill="#bae6fd" opacity="0.4" stroke="#0284c7" />
-        <line x1="40" y1="55" x2="240" y2="55" stroke="#0284c7" strokeWidth="2" strokeDasharray="4,2" />
-        <text x="50" y="48" fontSize="8" fill="#0284c7" fontWeight="bold">∇ Water Table (Atmospheric)</text>
-        <text x="50" y="85" fontSize="9" fill="#0369a1" fontWeight="bold">Unconfined Aquifer</text>
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="aq" />
+        <rect x="35" y="26" width="215" height="106" fill="#bae6fd" opacity="0.45" stroke="#0284c7" />
+        <line x1="35" y1="58" x2="250" y2="58" stroke="#0284c7" strokeWidth="2.2" className="anim-flow" />
+        <text x="46" y="48" fontSize="9.5" fill="#0369a1" fontWeight="bold">∇ Water Table (Atmospheric)</text>
+        <text x="142" y="96" fontSize="10.5" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Unconfined Aquifer</text>
 
-        {/* Confined section on right */}
-        <rect x="260" y="25" width="200" height="20" fill="#64748b" opacity="0.6" stroke="#334155" />
-        <text x="270" y="38" fontSize="8" fill="#fff" fontWeight="bold">Upper Confining Bed (Aquitard)</text>
-        <rect x="260" y="45" width="200" height="60" fill="#38bdf8" opacity="0.5" stroke="#0284c7" />
-        <text x="270" y="78" fontSize="9" fill="#0369a1" fontWeight="bold">Confined (Artesian) Aquifer</text>
-        <rect x="260" y="105" width="200" height="20" fill="#64748b" opacity="0.6" stroke="#334155" />
-        <text x="270" y="118" fontSize="8" fill="#fff" fontWeight="bold">Lower Confining Bed</text>
+        <rect x="275" y="26" width="230" height="22" fill="#64748b" opacity="0.72" stroke="#334155" />
+        <text x="390" y="41" fontSize="9.5" textAnchor="middle" fill="#fff" fontWeight="bold">Upper Confining Aquiclude</text>
+        <rect x="275" y="48" width="230" height="62" fill="url(#aq-water)" stroke="#0284c7" />
+        <text x="390" y="83" fontSize="10.5" textAnchor="middle" fill="#0c4a6e" fontWeight="bold">Confined (Artesian) Aquifer</text>
+        <rect x="275" y="110" width="230" height="22" fill="#64748b" opacity="0.72" stroke="#334155" />
+        <text x="390" y="125" fontSize="9.5" textAnchor="middle" fill="#fff" fontWeight="bold">Lower Confining Bed</text>
 
-        {/* Piezometric line */}
-        <line x1="260" y1="18" x2="460" y2="18" stroke="#dc2626" strokeWidth="2" strokeDasharray="4,2" />
-        <text x="280" y="14" fontSize="8" fill="#dc2626" fontWeight="bold">Piezometric Pressure Surface</text>
+        <line x1="275" y1="16" x2="505" y2="16" stroke="#dc2626" strokeWidth="2" strokeDasharray="4,3" />
+        <text x="390" y="12" fontSize="9.5" textAnchor="middle" fill="#dc2626" fontWeight="bold">Piezometric Pressure Surface</text>
       </svg>
     </Illo>
   );
@@ -1030,26 +1029,26 @@ export function AquiferCross() {
 
 export function StratifiedAquifer() {
   return (
-    <Illo title="Stratified Aquifer Permeabilities (Parallel Kx vs Perpendicular Kz)" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Layer 1 */}
-        <rect x="50" y="20" width="250" height="30" fill="#ca8a04" opacity="0.5" stroke="#854d0e" />
-        <text x="60" y="38" fontSize="8" fill="#713f12" fontWeight="bold">Layer 1: b1 = 4m, K1 = 15 m/d</text>
+    <Illo title="Stratified Aquifer Permeabilities (Parallel Kh vs Perpendicular Kv)" kind="Animated Schematic">
+      <svg viewBox="0 0 540 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="saq" />
+        <rect x="45" y="20" width="260" height="32" fill="#ca8a04" opacity="0.45" stroke="#854d0e" />
+        <text x="58" y="40" fontSize="9.5" fill="#713f12" fontWeight="bold">Layer 1: b₁ = 5 m, K₁ = 12 m/d</text>
 
-        {/* Layer 2 */}
-        <rect x="50" y="50" width="250" height="25" fill="#94a3b8" opacity="0.6" stroke="#475569" />
-        <text x="60" y="66" fontSize="8" fill="#1e293b" fontWeight="bold">Layer 2: b2 = 3m, K2 = 2 m/d</text>
+        <rect x="45" y="52" width="260" height="30" fill="#94a3b8" opacity="0.55" stroke="#475569" />
+        <text x="58" y="71" fontSize="9.5" fill="#1e293b" fontWeight="bold">Layer 2: b₂ = 8 m, K₂ = 30 m/d</text>
 
-        {/* Layer 3 */}
-        <rect x="50" y="75" width="250" height="35" fill="#38bdf8" opacity="0.5" stroke="#0284c7" />
-        <text x="60" y="96" fontSize="8" fill="#0369a1" fontWeight="bold">Layer 3: b3 = 5m, K3 = 25 m/d</text>
+        <rect x="45" y="82" width="260" height="36" fill="#38bdf8" opacity="0.45" stroke="#0284c7" />
+        <text x="58" y="104" fontSize="9.5" fill="#0c4a6e" fontWeight="bold">Layer 3: b₃ = 7 m, K₃ = 8 m/d</text>
 
-        {/* Formula callouts */}
-        <g transform="translate(320, 35)">
-          <text x="0" y="0" fontSize="9" fill="#0f172a" fontWeight="bold">Parallel Flow:</text>
-          <text x="0" y="14" fontSize="9" fill="#2563eb">K_x = Σ(Ki·bi) / Σbi</text>
-          <text x="0" y="45" fontSize="9" fill="#0f172a" fontWeight="bold">Perpendicular Flow:</text>
-          <text x="0" y="59" fontSize="9" fill="#ea580c">K_z = Σbi / Σ(bi/Ki)</text>
+        <line x1="20" y1="67" x2="318" y2="67" stroke="#2563eb" strokeWidth="2.2" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <line x1="175" y1="6" x2="175" y2="132" stroke="#ea580c" strokeWidth="2.2" className="anim-flow" markerEnd="url(#arr)" />
+
+        <g transform="translate(335, 34)">
+          <text x="0" y="0" fontSize="10" fill="#0f172a" fontWeight="bold">Parallel Flow (Horizontal):</text>
+          <text x="0" y="16" fontSize="10.5" fill="#1d4ed8" fontWeight="600">Kₕ = Σ(Kᵢ·bᵢ) / Σbᵢ</text>
+          <text x="0" y="52" fontSize="10" fill="#0f172a" fontWeight="bold">Perpendicular (Vertical):</text>
+          <text x="0" y="68" fontSize="10.5" fill="#c2410c" fontWeight="600">Kᵥ = Σbᵢ / Σ(bᵢ/Kᵢ)</text>
         </g>
       </svg>
     </Illo>
@@ -1058,23 +1057,23 @@ export function StratifiedAquifer() {
 
 export function ConeDepression() {
   return (
-    <Illo title="Pumping Well Cone of Depression and Radius of Influence" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="35" x2="450" y2="35" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4,2" />
-        <text x="60" y="30" fontSize="8" fill="#0284c7">Static Piezometric Level (s = 0)</text>
+    <Illo title="Pumping Well Cone of Depression and Radius of Influence" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="cd" />
+        <line x1="45" y1="36" x2="495" y2="36" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="5,3" />
+        <text x="58" y="28" fontSize="9.5" fill="#0369a1" fontWeight="600">Static Water / Piezometric Level (s = 0)</text>
 
-        {/* Pumping Well */}
-        <line x1="250" y1="15" x2="250" y2="135" stroke="#334155" strokeWidth="4" />
-        <text x="235" y="12" fontSize="9" fill="#334155" fontWeight="bold">Well (Q)</text>
+        <line x1="270" y1="16" x2="270" y2="140" stroke="#334155" strokeWidth="5" />
+        <line x1="270" y1="22" x2="270" y2="4" stroke="#0284c7" strokeWidth="2.5" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <text x="282" y="16" fontSize="10" fill="#1e293b" fontWeight="bold">Pumping Well (Q)</text>
 
-        {/* Cone of Depression */}
-        <path d="M 50,35 Q 210,40 250,115 Q 290,40 450,35" fill="none" stroke="#dc2626" strokeWidth="2.5" />
+        <path d="M 45,36 Q 228,42 270,122 Q 312,42 495,36" fill="none" stroke="#dc2626" strokeWidth="2.8" />
+        <path d="M 105,65 Q 200,95 262,115" fill="none" stroke="#0284c7" strokeWidth="1.6" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <path d="M 435,65 Q 340,95 278,115" fill="none" stroke="#0284c7" strokeWidth="1.6" className="anim-flow" markerEnd="url(#arr-blue)" />
 
-        {/* Radius of Influence */}
-        <line x1="50" y1="135" x2="250" y2="135" stroke="#64748b" strokeWidth="1" strokeDasharray="3,2" />
-        <text x="120" y="130" fontSize="8" fill="#64748b" fontWeight="bold">Radius of Influence R</text>
-
-        <text x="260" y="110" fontSize="9" fill="#dc2626" fontWeight="bold">Wellbore Drawdown sw</text>
+        <line x1="45" y1="142" x2="270" y2="142" stroke="#64748b" strokeWidth="1.4" strokeDasharray="3,2" markerStart="url(#arr)" markerEnd="url(#arr)" />
+        <text x="155" y="136" fontSize="9.5" textAnchor="middle" fill="#475569" fontWeight="bold">Radius of Influence R</text>
+        <text x="284" y="114" fontSize="9.5" fill="#dc2626" fontWeight="bold">Wellbore Drawdown sw</text>
       </svg>
     </Illo>
   );
@@ -1082,24 +1081,21 @@ export function ConeDepression() {
 
 export function ObservationCone() {
   return (
-    <Illo title="Pumping Test with Multiple Observation Wells" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="35" x2="450" y2="35" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="3,2" />
+    <Illo title="Pumping Test with Multiple Observation Wells" kind="Animated Schematic">
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="oc" />
+        <line x1="45" y1="36" x2="495" y2="36" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="4,3" />
+        <line x1="120" y1="18" x2="120" y2="132" stroke="#334155" strokeWidth="5" />
+        <text x="102" y="13" fontSize="10" fill="#1e293b" fontWeight="bold">Pump (Q)</text>
 
-        {/* Pumping Well */}
-        <line x1="120" y1="20" x2="120" y2="125" stroke="#334155" strokeWidth="4" />
-        <text x="105" y="15" fontSize="9" fill="#334155" fontWeight="bold">Pump (Q)</text>
+        <line x1="230" y1="36" x2="230" y2="132" stroke="#475569" strokeWidth="2.5" />
+        <text x="210" y="27" fontSize="9.5" fill="#475569" fontWeight="600">Obs 1 (r₁, s₁)</text>
 
-        {/* Observation Well 1 */}
-        <line x1="220" y1="35" x2="220" y2="125" stroke="#64748b" strokeWidth="2" />
-        <text x="210" y="28" fontSize="8" fill="#64748b">Obs 1 (r1)</text>
+        <line x1="375" y1="36" x2="375" y2="132" stroke="#475569" strokeWidth="2.5" />
+        <text x="355" y="27" fontSize="9.5" fill="#475569" fontWeight="600">Obs 2 (r₂, s₂)</text>
 
-        {/* Observation Well 2 */}
-        <line x1="350" y1="35" x2="350" y2="125" stroke="#64748b" strokeWidth="2" />
-        <text x="340" y="28" fontSize="8" fill="#64748b">Obs 2 (r2)</text>
-
-        {/* Drawdown Curve */}
-        <path d="M 120,110 Q 180,60 220,55 Q 300,42 350,38 L 450,35" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+        <path d="M 120,118 Q 185,62 230,57 Q 315,43 375,39 L 495,36" fill="none" stroke="#2563eb" strokeWidth="2.8" />
+        <path d="M 455,60 L 128,116" fill="none" stroke="#0284c7" strokeWidth="1.5" className="anim-flow" markerEnd="url(#arr-blue)" />
       </svg>
     </Illo>
   );
@@ -1107,24 +1103,22 @@ export function ObservationCone() {
 
 export function SanitaryWell() {
   return (
-    <Illo title="Borewell Engineering Anatomy: Sanitary Seal, Screen, & Filter Pack" kind="Schematic">
-      <svg viewBox="0 0 500 150" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Concrete Seal */}
-        <rect x="210" y="20" width="80" height="25" fill="#94a3b8" stroke="#475569" strokeWidth="1.5" />
-        <text x="215" y="36" fontSize="8" fill="#fff" fontWeight="bold">Concrete Seal</text>
+    <Illo title="Borewell Engineering Anatomy: Sanitary Seal, Screen, & Filter Pack" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="sw" />
+        <rect x="220" y="18" width="96" height="28" fill="#94a3b8" stroke="#475569" strokeWidth="1.5" />
+        <text x="268" y="36" fontSize="9.5" textAnchor="middle" fill="#fff" fontWeight="bold">Concrete Seal</text>
 
-        {/* Well Casing Pipe */}
-        <rect x="235" y="45" width="30" height="50" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-        <text x="275" y="70" fontSize="8" fill="#475569">Impervious Casing</text>
+        <rect x="250" y="46" width="36" height="52" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
+        <text x="296" y="74" fontSize="9.5" fill="#334155" fontWeight="600">Impervious Casing Pipe</text>
 
-        {/* Slotted Screen */}
-        <rect x="235" y="95" width="30" height="40" fill="#fed7aa" stroke="#ea580c" strokeWidth="2" strokeDasharray="3,2" />
-        <text x="275" y="115" fontSize="8" fill="#ea580c" fontWeight="bold">Slotted Well Screen</text>
+        <rect x="250" y="98" width="36" height="46" fill="#fed7aa" stroke="#ea580c" strokeWidth="2" strokeDasharray="3,2" />
+        <text x="296" y="124" fontSize="9.5" fill="#c2410c" fontWeight="bold">Slotted Well Screen</text>
 
-        {/* Gravel Pack */}
-        <rect x="220" y="95" width="15" height="40" fill="#ca8a04" opacity="0.6" />
-        <rect x="265" y="95" width="15" height="40" fill="#ca8a04" opacity="0.6" />
-        <text x="145" y="115" fontSize="8" fill="#854d0e">Gravel Filter Pack</text>
+        <rect x="232" y="98" width="18" height="46" fill="#ca8a04" opacity="0.6" />
+        <rect x="286" y="98" width="18" height="46" fill="#ca8a04" opacity="0.6" />
+        <text x="128" y="124" fontSize="9.5" fill="#854d0e" fontWeight="bold">Gravel Filter Pack</text>
+        <line x1="205" y1="118" x2="246" y2="118" stroke="#0284c7" strokeWidth="1.8" className="anim-flow" markerEnd="url(#arr-blue)" />
       </svg>
     </Illo>
   );
@@ -1132,19 +1126,17 @@ export function SanitaryWell() {
 
 export function DrawdownTime() {
   return (
-    <Illo title="Time-Drawdown Curve on Semilog Scale" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="50" y1="20" x2="50" y2="120" stroke="#64748b" strokeWidth="1.5" />
-
-        {/* Straight line on semilog */}
-        <line x1="100" y1="120" x2="420" y2="30" stroke="#2563eb" strokeWidth="2.5" />
-        <circle cx="100" cy="120" r="4" fill="#dc2626" />
-        <text x="95" y="135" fontSize="9" fill="#dc2626" fontWeight="bold">t0 (s=0)</text>
-
-        <text x="220" y="65" fontSize="9" fill="#2563eb" fontWeight="bold">Slope = Δs per log cycle</text>
-        <text x="20" y="25" fontSize="9" fill="#64748b">s (m)</text>
-        <text x="410" y="135" fontSize="9" fill="#64748b">log(t)</text>
+    <Illo title="Cooper-Jacob Time-Drawdown Curve on Semilog Scale" kind="Schematic">
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="dt" />
+        <line x1="55" y1="126" x2="495" y2="126" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="55" y1="126" x2="55" y2="18" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="110" y1="126" x2="455" y2="28" stroke="#2563eb" strokeWidth="2.8" />
+        <circle cx="110" cy="126" r="5" fill="#dc2626" className="anim-pulse" />
+        <text x="102" y="144" fontSize="9.5" fill="#dc2626" fontWeight="bold">t₀ (s = 0)</text>
+        <text x="235" y="64" fontSize="10" fill="#1d4ed8" fontWeight="bold">Slope = Δs per log₁₀ cycle</text>
+        <text x="20" y="25" fontSize="10" fill="#475569" fontWeight="600">s (m)</text>
+        <text x="445" y="144" fontSize="10" fill="#475569" fontWeight="600">log(t)</text>
       </svg>
     </Illo>
   );
@@ -1153,20 +1145,15 @@ export function DrawdownTime() {
 export function WellSpacing() {
   return (
     <Illo title="Well Interference Superposition: Combined Drawdown" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="30" x2="450" y2="30" stroke="#0284c7" strokeWidth="1" strokeDasharray="3,2" />
-
-        {/* Well 1 */}
-        <line x1="180" y1="20" x2="180" y2="115" stroke="#334155" strokeWidth="3" />
-        <text x="165" y="15" fontSize="8" fill="#334155" fontWeight="bold">Well 1</text>
-
-        {/* Well 2 */}
-        <line x1="320" y1="20" x2="320" y2="115" stroke="#334155" strokeWidth="3" />
-        <text x="315" y="15" fontSize="8" fill="#334155" fontWeight="bold">Well 2</text>
-
-        {/* Combined Interference Curve */}
-        <path d="M 60,30 Q 130,35 180,95 Q 250,55 320,95 Q 370,35 440,30" fill="none" stroke="#dc2626" strokeWidth="2.5" />
-        <text x="225" y="75" fontSize="8" fill="#dc2626" fontWeight="bold">Superposed s = s1 + s2</text>
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="ws" />
+        <line x1="45" y1="30" x2="495" y2="30" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="3,2" />
+        <line x1="190" y1="20" x2="190" y2="124" stroke="#334155" strokeWidth="4" />
+        <text x="174" y="15" fontSize="9.5" fill="#1e293b" fontWeight="bold">Well 1</text>
+        <line x1="350" y1="20" x2="350" y2="124" stroke="#334155" strokeWidth="4" />
+        <text x="334" y="15" fontSize="9.5" fill="#1e293b" fontWeight="bold">Well 2</text>
+        <path d="M 55,30 Q 135,36 190,104 Q 270,58 350,104 Q 405,36 485,30" fill="none" stroke="#dc2626" strokeWidth="2.8" />
+        <text x="270" y="84" fontSize="9.5" textAnchor="middle" fill="#dc2626" fontWeight="bold">Superposed Drawdown s = s₁ + s₂</text>
       </svg>
     </Illo>
   );
@@ -1175,20 +1162,16 @@ export function WellSpacing() {
 export function WellLosses() {
   return (
     <Illo title="Jacob's Total Drawdown Breakdown: Aquifer Loss vs Well Loss" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="60" y1="120" x2="440" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="60" y1="20" x2="60" y2="120" stroke="#64748b" strokeWidth="1.5" />
-
-        {/* Total Drawdown Curve sw = BQ + CQ^2 */}
-        <path d="M 60,120 Q 200,85 400,25" fill="none" stroke="#dc2626" strokeWidth="3" />
-        {/* Linear Aquifer Loss BQ */}
-        <line x1="60" y1="120" x2="400" y2="55" stroke="#2563eb" strokeWidth="2" strokeDasharray="4,2" />
-
-        <text x="220" y="85" fontSize="8" fill="#2563eb">Laminar Aquifer Loss (B·Q)</text>
-        <text x="280" y="40" fontSize="8" fill="#dc2626" fontWeight="bold">Turbulent Well Entrance Loss (C·Q²)</text>
-
-        <text x="20" y="25" fontSize="9" fill="#64748b">Drawdown sw</text>
-        <text x="400" y="135" fontSize="9" fill="#64748b">Discharge Q</text>
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="wl" />
+        <line x1="65" y1="126" x2="475" y2="126" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="65" y1="126" x2="65" y2="18" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <path d="M 65,126 Q 225,88 430,24" fill="none" stroke="#dc2626" strokeWidth="3" />
+        <line x1="65" y1="126" x2="430" y2="62" stroke="#2563eb" strokeWidth="2.2" strokeDasharray="4,3" />
+        <text x="225" y="92" fontSize="9.5" fill="#1d4ed8" fontWeight="600">Laminar Aquifer Loss (B·Q)</text>
+        <text x="268" y="42" fontSize="9.5" fill="#dc2626" fontWeight="bold">Turbulent Well Loss (C·Q²)</text>
+        <text x="16" y="26" fontSize="10" fill="#475569" fontWeight="600">sw</text>
+        <text x="435" y="144" fontSize="10" fill="#475569" fontWeight="600">Discharge Q</text>
       </svg>
     </Illo>
   );
@@ -1196,22 +1179,21 @@ export function WellLosses() {
 
 export function RecupDiagram() {
   return (
-    <Illo title="Open Well Recuperation Test: Depression Head Recovery" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        <line x1="50" y1="120" x2="450" y2="120" stroke="#64748b" strokeWidth="1.5" />
-        <line x1="50" y1="20" x2="50" y2="120" stroke="#64748b" strokeWidth="1.5" />
+    <Illo title="Open Well Recuperation Test: Depression Head Recovery" kind="Animated Schematic">
+      <svg viewBox="0 0 540 155" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="rd" />
+        <line x1="55" y1="126" x2="495" y2="126" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <line x1="55" y1="126" x2="55" y2="18" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arr)" />
+        <path d="M 85,32 Q 165,92 455,120" fill="none" stroke="#16a34a" strokeWidth="3" />
+        <path d="M 85,32 Q 165,92 455,120" fill="none" stroke="#86efac" strokeWidth="1.6" className="anim-flow" />
 
-        {/* Exponential recovery curve */}
-        <path d="M 80,30 Q 150,85 420,115" fill="none" stroke="#16a34a" strokeWidth="3" />
+        <circle cx="85" cy="32" r="4.5" fill="#dc2626" className="anim-pulse" />
+        <text x="96" y="36" fontSize="9.5" fill="#dc2626" fontWeight="bold">Pump Stops: s₁ (Initial Depression)</text>
 
-        <circle cx="80" cy="30" r="4" fill="#dc2626" />
-        <text x="90" y="35" fontSize="9" fill="#dc2626" fontWeight="bold">Pump Stops: s1 (Initial Depression)</text>
-
-        <circle cx="280" cy="95" r="4" fill="#ca8a04" />
-        <text x="290" y="90" fontSize="9" fill="#ca8a04" fontWeight="bold">After Time T: s2 (Residual Depression)</text>
-
-        <text x="20" y="25" fontSize="9" fill="#64748b">Head s</text>
-        <text x="410" y="135" fontSize="9" fill="#64748b">Time T (min)</text>
+        <circle cx="290" cy="96" r="4.5" fill="#ca8a04" />
+        <text x="302" y="92" fontSize="9.5" fill="#a16207" fontWeight="bold">After Time T: s₂ (Residual Depression)</text>
+        <text x="16" y="26" fontSize="10" fill="#475569" fontWeight="600">Head s</text>
+        <text x="435" y="144" fontSize="10" fill="#475569" fontWeight="600">Time T (h)</text>
       </svg>
     </Illo>
   );
@@ -1219,33 +1201,30 @@ export function RecupDiagram() {
 
 export function RwhSchematic() {
   return (
-    <Illo title="Complete Rooftop Rainwater Harvesting Engineering Schematic" kind="Schematic">
-      <svg viewBox="0 0 500 140" style={{ width: "100%", background: "#f8fafc", borderRadius: 6 }}>
-        {/* Roof */}
-        <polygon points="30,70 120,40 120,75 30,105" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
-        <text x="45" y="75" fontSize="8" fill="#1e293b" fontWeight="bold">Roof Catchment</text>
+    <Illo title="Complete Rooftop Rainwater Harvesting Engineering Schematic" kind="Animated Schematic">
+      <svg viewBox="0 0 540 160" style={{ width: "100%", background: "#f8fafc", borderRadius: 8 }}>
+        <SvgDefs id="rwh" />
+        {[46, 72, 98, 122].map((rx, i) => (
+          <line key={rx} className="anim-fall" style={{ animationDelay: (i * 0.3) + "s" }} x1={rx} y1="12" x2={rx - 4} y2="30" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" />
+        ))}
+        <polygon points="30,72 135,38 135,76 30,110" fill="#cbd5e1" stroke="#475569" strokeWidth="1.8" />
+        <text x="46" y="79" fontSize="9.5" fill="#1e293b" fontWeight="bold">Roof Catchment</text>
 
-        {/* Gutter & Pipe */}
-        <line x1="120" y1="75" x2="160" y2="75" stroke="#0284c7" strokeWidth="2.5" />
-        <line x1="160" y1="75" x2="160" y2="105" stroke="#0284c7" strokeWidth="2.5" />
+        <polyline points="135,76 178,76 178,108" fill="none" stroke="#0284c7" strokeWidth="3" className="anim-flow" />
+        <rect x="171" y="108" width="14" height="30" fill="#fed7aa" stroke="#ea580c" strokeWidth="1.5" />
+        <text x="148" y="150" fontSize="9" fill="#c2410c" fontWeight="bold">First Flush</text>
 
-        {/* First Flush */}
-        <rect x="155" y="105" width="10" height="25" fill="#fed7aa" stroke="#ea580c" />
-        <text x="135" y="138" fontSize="7" fill="#ea580c">First Flush</text>
+        <line x1="178" y1="88" x2="225" y2="88" stroke="#0284c7" strokeWidth="2.8" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <rect x="228" y="64" width="38" height="44" rx="3" fill="#fde68a" stroke="#854d0e" strokeWidth="1.5" />
+        <text x="247" y="57" fontSize="9" textAnchor="middle" fill="#854d0e" fontWeight="bold">Sand Filter</text>
 
-        {/* Filter */}
-        <rect x="190" y="65" width="25" height="30" fill="#ca8a04" opacity="0.6" stroke="#854d0e" />
-        <text x="185" y="60" fontSize="7" fill="#854d0e">Sand Filter</text>
-        <line x1="160" y1="85" x2="190" y2="85" stroke="#0284c7" strokeWidth="2" />
+        <line x1="266" y1="88" x2="296" y2="88" stroke="#0284c7" strokeWidth="2.8" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <rect x="300" y="62" width="84" height="54" rx="4" fill="url(#rwh-water)" stroke="#2563eb" strokeWidth="2" />
+        <text x="342" y="93" fontSize="10" textAnchor="middle" fill="#1e3a8a" fontWeight="bold">Storage Sump</text>
 
-        {/* Storage Tank */}
-        <rect x="240" y="65" width="65" height="45" rx="3" fill="#bfdbfe" stroke="#2563eb" strokeWidth="2" />
-        <text x="248" y="90" fontSize="9" fill="#1e40af" fontWeight="bold">Storage Sump</text>
-
-        {/* Recharge Well */}
-        <line x1="305" y1="80" x2="350" y2="80" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="2,2" />
-        <rect x="350" y="70" width="30" height="55" fill="#fef08a" stroke="#ca8a04" strokeDasharray="3,2" />
-        <text x="340" y="138" fontSize="8" fill="#ca8a04" fontWeight="bold">Recharge Well</text>
+        <line x1="384" y1="82" x2="438" y2="82" stroke="#0284c7" strokeWidth="2.2" className="anim-flow" markerEnd="url(#arr-blue)" />
+        <rect x="442" y="68" width="44" height="68" rx="3" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.8" strokeDasharray="3,2" />
+        <text x="464" y="150" fontSize="9.5" textAnchor="middle" fill="#a16207" fontWeight="bold">Recharge Pit</text>
       </svg>
     </Illo>
   );

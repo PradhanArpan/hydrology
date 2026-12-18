@@ -4767,28 +4767,14 @@ function SlideSeq({ title, kind = "Animated Sequence", frames, intervalMs = 1100
           Step {idx + 1} / {frames.length}
         </span>
       </div>
-      <div style={{ textAlign: "center", background: "#fff", borderRadius: 6, padding: 8, border: "1px solid var(--border)" }}>
-        <img src={cur.src} alt={cur.cap} style={{ maxHeight: 380, width: "auto", margin: "0 auto", display: "block" }} />
+      <div style={{ textAlign: "center", background: "#fff", borderRadius: 6, padding: 10, border: "1px solid var(--border)", overflow: "hidden" }}>
+        <img key={cur.src} src={cur.src} alt={cur.cap} className="slideseq-frame" style={{ maxHeight: 380, width: "auto", margin: "0 auto", display: "block" }} />
       </div>
       <div style={{ marginTop: 8, padding: "8px 12px", borderRadius: 5, background: "var(--g100, #f8fafc)", borderLeft: "4px solid var(--river, #0284c7)", fontSize: 13 }}>
         <b>Step {idx + 1}:</b> {cur.cap}
       </div>
     </Box>
   );
-}
-
-function HydrocycleAnim() {
-  return <SlideSeq title="Hydrologic Cycle & Course Syllabus Map (Animated Sequence)" frames={[
-    { src: "assets/img/slides/u1_hc_step1.jpg", cap: "Complete earth-atmosphere-land hydrologic cycle driven by solar energy and gravity." },
-    { src: "assets/img/slides/u1_hc_step2.jpg", cap: "Evaporation from ocean, land, surface water, and transpiration from vegetation." },
-    { src: "assets/img/slides/u1_hc_step3.jpg", cap: "Atmospheric condensation and precipitation over land and ocean surfaces." },
-    { src: "assets/img/slides/u1_hc_step4.jpg", cap: "Linking Unit I topics: Hydrologic cycle, water resources, and precipitation." },
-    { src: "assets/img/slides/u1_hc_step5.jpg", cap: "Adding abstractions: losses in precipitation (interception, ET, infiltration)." },
-    { src: "assets/img/slides/u1_hc_step6.jpg", cap: "Surface runoff generation after satisfying catchment losses." },
-    { src: "assets/img/slides/u1_hc_step7.jpg", cap: "Unit III: Hydrographs, streamflow measurement, and reservoir sedimentation." },
-    { src: "assets/img/slides/u1_hc_step8.jpg", cap: "Routing & Groundwater: Flood routing, groundwater hydraulics, well hydraulics, RWH." },
-    { src: "assets/img/slides/u1_hc_step9.jpg", cap: "Full CE633 course roadmap mapped onto the physical hydrologic cycle (Units I–V)." }
-  ]} />;
 }
 
 function UhSuperpositionAnim() {
@@ -4827,8 +4813,6 @@ function SlopeAreaAnim() {
 }
 
 export const WIDGETS = {
-  "hydrocycle-anim": HydrocycleAnim,
-  hydrocycleanim: HydrocycleAnim,
   "uh-superposition-anim": UhSuperpositionAnim,
   uhsuperpositionanim: UhSuperpositionAnim,
   "scurve-build-anim": ScurveBuildAnim,

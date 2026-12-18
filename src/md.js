@@ -19,9 +19,40 @@ export function inline(s) {
   return h;
 }
 
+function parseLegacyQuiz(txt) {
+  const blocks = String(txt).trim().split(/\n\s*\n+/);
+  const items = [];
+  blocks.forEach((blk, bIdx) => {
+    const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    const qMatch = lines[0].match(/^\d+[.)]\s*(.+)$/);
+    const qText = qMatch ? qMatch[1] : lines[0];
+    const opts = [];
+    let ans = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const m = lines[i].match(/^([*-])\s*(.+)$/);
+      if (m) {
+        if (m[1] === "*") ans = opts.length;
+        opts.push(m[2]);
+      }
+    }
+    if (opts.length >= 2) {
+      // Deterministic permutation so * first-listed answers are distributed across choices
+      const shift = (bIdx * 3 + 1) % opts.length;
+      const rotated = opts.map((_, k) => opts[(k - shift + opts.length) % opts.length]);
+      const newAns = (ans + shift) % opts.length;
+      items.push({ q: qText, options: rotated, answer: newAns, why: "Correct answer: " + opts[ans] });
+    }
+  });
+  return items;
+}
+
 function quizHtml(json) {
   let items;
-  try { items = JSON.parse(json); } catch (e) { return '<div class="callout warn">Quiz JSON error: ' + esc(e.message) + "</div>"; }
+  try { items = JSON.parse(json); } catch (e) {
+    items = parseLegacyQuiz(json);
+    if (!items.length) return '<div class="callout warn">Quiz JSON error: ' + esc(e.message) + "</div>";
+  }
   const id = "qz" + n++;
   let h = '<div class="quiz" id="' + id + '">';
   items.forEach((it, i) => {
@@ -32,14 +63,92 @@ function quizHtml(json) {
   return h + '<p class="qscore" aria-live="polite"></p></div>';
 }
 
+function parseLegacyCheck(txt) {
+  const lines = String(txt).trim().split("\n").map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return [];
+  const eq = lines[0].match(/^([A-Za-z0-9_.\s]+?)\s*=\s*([-+]?[\d,]*\.?\d+)\s*(.*)$/);
+  if (!eq) return [];
+  const varName = eq[1].trim();
+  const ans = parseFloat(eq[2].replace(/,/g, ""));
+  let unit = (eq[3] || "").trim();
+  let tol = 0.02;
+  let hint = "";
+  for (let i = 1; i < lines.length; i++) {
+    const tm = lines[i].match(/^Tolerance\s*:\s*([-+]?[\d,]*\.?\d+)\s*(.*)$/i);
+    if (tm) {
+      const absTol = parseFloat(tm[1].replace(/,/g, ""));
+      if (!unit && tm[2]) unit = tm[2].trim();
+      if (isFinite(absTol)) tol = ans !== 0 ? Math.max(0.01, absTol / Math.abs(ans)) : absTol;
+      continue;
+    }
+    const hm = lines[i].match(/^Hint\s*:\s*(.+)$/i);
+    if (hm) { hint = hm[1].trim(); continue; }
+  }
+  return [{ q: "Enter $" + varName.replace(/_/g, "\\_") + "$", answer: ans, tol, unit, hint }];
+}
+
 function checkHtml(json) {
   let items;
-  try { items = JSON.parse(json); } catch (e) { return '<div class="callout warn">Check JSON error: ' + esc(e.message) + "</div>"; }
+  try { items = JSON.parse(json); } catch (e) {
+    items = parseLegacyCheck(json);
+    if (!items.length) return '<div class="callout warn">Check JSON error: ' + esc(e.message) + "</div>";
+  }
   if (!Array.isArray(items)) items = [items];
   return items.map(it => '<div class="chk" data-a="' + it.answer + '" data-tol="' + (it.tol == null ? 0.02 : it.tol) + '">' +
     '<div class="cq">✎ ' + inline(it.q) + '</div><div class="row"><input type="text" inputmode="decimal" placeholder="your answer"> <span>' + esc(it.unit || "") + '</span> ' +
     '<button class="btn">Check</button>' + (it.hint ? ' <button class="btn ghost" data-k="hint">Hint</button>' : "") + (it.solution ? ' <button class="btn ghost" data-k="solx">Show working</button>' : "") + '</div>' +
     '<div class="fb" hidden></div>' + (it.hint ? '<div class="hint" hidden>' + inline(it.hint) + '</div>' : "") + (it.solution ? '<div class="solx" hidden>' + inline(it.solution) + '</div>' : "") + '</div>').join("");
+}
+
+function flashcardsHtml(json) {
+  let cards;
+  try { cards = JSON.parse(json); } catch (e) { return '<div class="callout warn">Flashcards JSON error: ' + esc(e.message) + "</div>"; }
+  if (!Array.isArray(cards) || !cards.length) return "";
+  const rendered = cards.map(c => ({
+    tag: esc(c.tag || "Concept Check"),
+    front: inline(c.front || ""),
+    back: inline(c.back || "")
+  }));
+  const payload = JSON.stringify(rendered).replace(/</g, "\\u003c");
+  return '<div class="fc-deck">' +
+    '<div class="fc-head"><span class="fc-badge">✦ Formative Check · Flashcards</span><span class="fc-stats" aria-live="polite">Card 1 / ' + rendered.length + ' · Mastered 0 / ' + rendered.length + '</span></div>' +
+    '<div class="fc-stage">' +
+      '<div class="fc-card" tabindex="0" role="button" aria-pressed="false" title="Click or press Space to flip">' +
+        '<div class="fc-side-lbl">' + rendered[0].tag + ' · Prompt (click to reveal)</div>' +
+        '<div class="fc-text">' + rendered[0].front + '</div>' +
+      '</div>' +
+      '<div class="fc-actions">' +
+        '<div class="fc-nav">' +
+          '<button type="button" class="fc-btn" data-act="prev">◀ Prev</button>' +
+          '<button type="button" class="fc-btn primary" data-act="flip">Flip Card</button>' +
+          '<button type="button" class="fc-btn" data-act="next">Next ▶</button>' +
+        '</div>' +
+        '<div class="fc-rate">' +
+          '<button type="button" class="fc-btn ok" data-act="master">✓ Got it</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<script type="application/json" class="fc-data">' + payload + '</script>' +
+  '</div>';
+}
+
+function matchHtml(json) {
+  let obj;
+  try { obj = JSON.parse(json); } catch (e) { return '<div class="callout warn">Match JSON error: ' + esc(e.message) + "</div>"; }
+  const title = esc((!Array.isArray(obj) && obj.title) ? obj.title : "Match Concepts Before Moving On");
+  const raw = Array.isArray(obj) ? obj : (obj.pairs || []);
+  if (!raw.length) return "";
+  const pairs = raw.map((p, idx) => ({ id: idx, left: inline(p.left || ""), right: inline(p.right || "") }));
+  const payload = JSON.stringify(pairs).replace(/</g, "\\u003c");
+  return '<div class="match-box">' +
+    '<div class="match-head"><span class="match-title">⇄ Formative Check · ' + title + '</span><button type="button" class="fc-btn" data-act="reset">Shuffle</button></div>' +
+    '<div class="match-grid">' +
+      '<div class="match-col" data-side="left"></div>' +
+      '<div class="match-col" data-side="right"></div>' +
+    '</div>' +
+    '<div class="match-foot"><span class="match-score" aria-live="polite">Select a term on the left, then its match on the right.</span></div>' +
+    '<script type="application/json" class="match-data">' + payload + '</script>' +
+  '</div>';
 }
 
 export function renderMd(src) {
@@ -48,6 +157,8 @@ export function renderMd(src) {
   const put = html => { const k = key(); store[k] = html; return "\n\n" + k + "\n\n"; };
   src = src.replace(/```quiz\s*\n([\s\S]*?)\n```/g, (m, j) => put(quizHtml(j)));
   src = src.replace(/```check\s*\n([\s\S]*?)\n```/g, (m, j) => put(checkHtml(j)));
+  src = src.replace(/```flashcards\s*\n([\s\S]*?)\n```/g, (m, j) => put(flashcardsHtml(j)));
+  src = src.replace(/```match\s*\n([\s\S]*?)\n```/g, (m, j) => put(matchHtml(j)));
   src = src.replace(/```[\s\S]*?```/g, m => put(marked.parse(m)));
   src = src.replace(/^::widget\[([\w-]+)\]\s*$/gm, (m, w) => put('<div class="wg-mount" data-w="' + w + '"></div>'));
   src = src.replace(/^:::(\w+)[ \t]*(.*)\n([\s\S]*?)\n:::[ \t]*$/gm, (m, type, title, body) => {
@@ -153,5 +264,128 @@ export function enhance(root) {
       const done = q.querySelectorAll(".qitem[data-done]").length, ok = q.querySelectorAll('.qitem[data-ok="1"]').length;
       score.textContent = "Score " + ok + " / " + done + (done === items.length ? " · all answered" : "");
     });
+  });
+
+  // Formative Flashcards Deck
+  root.querySelectorAll(".fc-deck").forEach(deck => {
+    const dataEl = deck.querySelector(".fc-data");
+    if (!dataEl) return;
+    let cards;
+    try { cards = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    let idx = 0, flipped = false;
+    const mastered = new Set();
+    const cardEl = deck.querySelector(".fc-card");
+    const lblEl = deck.querySelector(".fc-side-lbl");
+    const txtEl = deck.querySelector(".fc-text");
+    const statsEl = deck.querySelector(".fc-stats");
+    const prevBtn = deck.querySelector('[data-act="prev"]');
+    const nextBtn = deck.querySelector('[data-act="next"]');
+    const masterBtn = deck.querySelector('[data-act="master"]');
+
+    const sync = () => {
+      const c = cards[idx];
+      cardEl.classList.toggle("flipped", flipped);
+      cardEl.setAttribute("aria-pressed", String(flipped));
+      lblEl.innerHTML = c.tag + (flipped ? " · Answer / Key Takeaway (click to flip back)" : " · Prompt (click to reveal)");
+      txtEl.innerHTML = flipped ? c.back : c.front;
+      statsEl.textContent = "Card " + (idx + 1) + " / " + cards.length + " · Mastered " + mastered.size + " / " + cards.length;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === cards.length - 1;
+      const isDone = mastered.has(idx);
+      masterBtn.classList.toggle("active", isDone);
+      masterBtn.textContent = isDone ? "✓ Mastered" : "✓ Got it";
+    };
+    const flip = () => { flipped = !flipped; sync(); };
+    cardEl.addEventListener("click", flip);
+    cardEl.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+    deck.querySelector('[data-act="flip"]').addEventListener("click", flip);
+    prevBtn.addEventListener("click", () => { if (idx > 0) { idx--; flipped = false; sync(); } });
+    nextBtn.addEventListener("click", () => { if (idx < cards.length - 1) { idx++; flipped = false; sync(); } });
+    masterBtn.addEventListener("click", () => {
+      if (mastered.has(idx)) mastered.delete(idx); else mastered.add(idx);
+      if (mastered.has(idx) && idx < cards.length - 1) { idx++; flipped = false; }
+      sync();
+    });
+    sync();
+  });
+
+  // Formative Concept Matching
+  root.querySelectorAll(".match-box").forEach(box => {
+    const dataEl = box.querySelector(".match-data");
+    if (!dataEl) return;
+    let pairs;
+    try { pairs = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    const leftCol = box.querySelector('[data-side="left"]');
+    const rightCol = box.querySelector('[data-side="right"]');
+    const scoreEl = box.querySelector(".match-score");
+    let selL = null, selR = null, tries = 0;
+    const matched = new Set();
+
+    const shuffle = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const renderBoard = () => {
+      matched.clear(); selL = null; selR = null; tries = 0;
+      leftCol.innerHTML = ""; rightCol.innerHTML = "";
+      pairs.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "match-item"; b.dataset.id = String(p.id);
+        b.innerHTML = p.left;
+        leftCol.appendChild(b);
+      });
+      shuffle(pairs).forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "match-item"; b.dataset.id = String(p.id);
+        b.innerHTML = p.right;
+        rightCol.appendChild(b);
+      });
+      scoreEl.textContent = "Matched 0 / " + pairs.length + " · Click a pair to check.";
+    };
+
+    const checkPair = () => {
+      if (!selL || !selR) return;
+      tries++;
+      const lId = selL.dataset.id, rId = selR.dataset.id;
+      if (lId === rId) {
+        matched.add(lId);
+        selL.classList.remove("sel"); selR.classList.remove("sel");
+        selL.classList.add("matched"); selR.classList.add("matched");
+        selL.disabled = true; selR.disabled = true;
+        selL = null; selR = null;
+        scoreEl.textContent = matched.size === pairs.length
+          ? "✓ All " + pairs.length + " pairs matched in " + tries + " tries!"
+          : "Matched " + matched.size + " / " + pairs.length + " pairs";
+      } else {
+        const a = selL, b = selR;
+        a.classList.remove("sel"); b.classList.remove("sel");
+        a.classList.add("bad"); b.classList.add("bad");
+        selL = null; selR = null;
+        setTimeout(() => { a.classList.remove("bad"); b.classList.remove("bad"); }, 450);
+        scoreEl.textContent = "Not a match — try again (" + matched.size + " / " + pairs.length + " matched)";
+      }
+    };
+
+    leftCol.addEventListener("click", e => {
+      const btn = e.target.closest(".match-item");
+      if (!btn || btn.disabled) return;
+      leftCol.querySelectorAll(".match-item").forEach(x => x.classList.remove("sel"));
+      btn.classList.add("sel"); selL = btn;
+      checkPair();
+    });
+    rightCol.addEventListener("click", e => {
+      const btn = e.target.closest(".match-item");
+      if (!btn || btn.disabled) return;
+      rightCol.querySelectorAll(".match-item").forEach(x => x.classList.remove("sel"));
+      btn.classList.add("sel"); selR = btn;
+      checkPair();
+    });
+    box.querySelector('[data-act="reset"]').addEventListener("click", renderBoard);
+    renderBoard();
   });
 }
