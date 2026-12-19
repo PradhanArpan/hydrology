@@ -449,7 +449,7 @@
       "id": "L17",
       "unit": 1,
       "title": "Real IMD rainfall",
-      "goal": "Download IMD gridded rainfall for a real location, fill a missing year and test the record with a double mass curve.",
+      "goal": "Download IMD gridded rainfall for a real location, clean it, estimate missing years, test consistency and compute design rainfall.",
       "software": [
         "Python (Colab)",
         "Spreadsheet"
@@ -458,7 +458,7 @@
         "S04",
         "S06"
       ],
-      "minutes": 60,
+      "minutes": 120,
       "file": "labs/L17.md",
       "enabled": true,
       "release": ""
