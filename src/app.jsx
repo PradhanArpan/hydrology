@@ -1281,6 +1281,7 @@ const RowLink = ({ href, children }) => (href ? <a className="fb-row" href={href
 
 /* ---------- Home ---------- */
 function Home({ data, visited, preview }) {
+  const c = data.course || {};
   const released = data.sessions.filter(s => s.enabled);
   const unread = released.filter(s => !(visited || []).includes(s.id));
   const nextS = unread[0] || null;
@@ -1295,11 +1296,22 @@ function Home({ data, visited, preview }) {
 
   return (
     <div className="fb-single">
+      <section className="fb-coursehero" aria-label="Course overview">
+        <div className="fb-coursehero__top">
+          <span className="fb-coursehero__badge">{c.code}</span>
+          {c.department && <span className="fb-coursehero__dept">{c.department}</span>}
+        </div>
+        <h1 className="fb-coursehero__title">{c.code} {c.title}</h1>
+        <p className="fb-coursehero__meta">
+          {[c.programme, c.semester, c.instructor].filter(Boolean).join("  ·  ")}
+        </p>
+      </section>
+
       {target ? (
         <section className="fb-nextclass" aria-labelledby="nextclass-title">
           <div className="fb-nextclass__body">
             <p className="fb-crumb">{nextS ? "Next class" : "Revise"}: Session {tpos}, Unit {ROMAN[target.unit]}{tu ? "  " + tu.short : ""}</p>
-            <h1 className="fb-title" id="nextclass-title">{target.title}</h1>
+            <h2 className="fb-title fb-nextclass__title" id="nextclass-title">{target.title}</h2>
             {target.hook && <p className="fb-lede" style={{ marginBottom: 0 }}>{target.hook}</p>}
           </div>
           <div className="fb-nextclass__actions">
