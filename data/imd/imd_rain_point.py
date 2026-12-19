@@ -26,7 +26,7 @@ p.add_argument("--end", type=int, default=2020)
 p.add_argument("--dir", default="imd_data")
 a = p.parse_args()
 
-# 1. download (one .grd file per year, about 4 MB each) and open
+# 1. download (one .grd file per year, about 25 MB each) and open
 imd.get_data("rain", a.start, a.end, fn_format="yearwise", file_dir=a.dir)
 data = imd.open_data("rain", a.start, a.end, "yearwise", a.dir)
 ds = data.get_xarray()
