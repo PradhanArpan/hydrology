@@ -4243,7 +4243,7 @@ function PhiConcept() {
             <Kpi v={f2(totalExcess / totalRain)} l="Runoff Coefficient (R/P)" />
           </div>
           <p className="note" style={{ marginTop: 6, fontSize: 11 }}>
-            <b>Governing Equation:</b> $R = \sum (P_i - \phi)\Delta t$ for all $P_i &gt; \phi$. The $\phi$-index is defined as the constant infiltration rate above which rainfall is converted entirely to surface runoff.
+            <b>Governing Equation:</b> R = Σ (Pᵢ − φ) Δt for all Pᵢ &gt; φ. The φ-index is defined as the constant infiltration rate above which rainfall is converted entirely to surface runoff.
           </p>
         </div>
       </div>

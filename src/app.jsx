@@ -680,7 +680,7 @@ function AdminModal({ data, open, onClose, onDataUpdate }) {
             {showTokenSettings && (
               <>
                 <p style={{ margin: "2px 0 6px", fontSize: "12px", color: "var(--g600)", lineHeight: 1.4 }}>
-                  To push releases directly to GitHub Pages, provide a GitHub Personal Access Token (PAT) with <code>repo</code> or <code>Contents: Read and write</code> scope for <code>PradhanArpan/hydrology</code>. The token is stored solely in your local browser storage.
+                  To push releases directly to GitHub Pages, provide a fine-grained GitHub token limited to the <code>PradhanArpan/hydrology</code> repository, with <code>Contents: Read and write</code> only. The token is stored solely in your local browser storage.
                 </p>
                 <div className="admin-token-input-row">
                   <input
@@ -694,7 +694,7 @@ function AdminModal({ data, open, onClose, onDataUpdate }) {
                   {token && <button className="admin-btn secondary" onClick={handleClearToken}>Clear</button>}
                 </div>
                 <div style={{ fontSize: "11.5px", color: "var(--g600)" }}>
-                  Need a token? <a href="https://github.com/settings/tokens/new?scopes=repo&description=CE633+Course+Portal+Admin" target="_blank" rel="noopener" style={{ color: "var(--accent)" }}>Generate a Classic PAT on GitHub ↗</a>
+                  Need a token? <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style={{ color: "var(--accent)" }}>Create a fine-grained token on GitHub ↗</a>
                 </div>
               </>
             )}

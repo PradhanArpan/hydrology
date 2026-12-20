@@ -10,7 +10,7 @@ You can enable or disable sessions and software labs directly from the live webs
    - In preview mode (`?preview=1`), click **⚡ Open Release Switchboard**, or
    - Open the menu drawer and choose **Instructor Admin Panel**.
 2. **Configure your GitHub Token once**:
-   - In the modal, click **Configure Token** and enter a GitHub Personal Access Token (PAT) with repository write permission for `PradhanArpan/hydrology`.
+   - In the modal, click **Configure Token** and enter a fine-grained GitHub token limited to `PradhanArpan/hydrology`, with **Contents: Read and write** only. Do not use a classic `repo` token: it reaches all your repositories.
    - The token is stored purely in your browser's local storage (never stored in the repo or transmitted to any server other than `api.github.com`).
 3. **Toggle Content**:
    - Use the **Quick Actions** buttons to enable/disable entire units (e.g. *Enable Unit 2*), or flip individual switches next to any session or lab.

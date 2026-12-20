@@ -347,7 +347,7 @@
       "id": "L11",
       "unit": 2,
       "title": "Initial and constant loss",
-      "goal": "Configure and compare initial and constant loss parameters against a 24-hour design storm in HEC-HMS.",
+      "goal": "Configure and compare initial-and-constant and deficit-and-constant losses on the class storm in HEC-HMS.",
       "software": [
         "HEC-HMS"
       ],
@@ -414,7 +414,7 @@
       "id": "L15",
       "unit": 2,
       "title": "Model calibration",
-      "goal": "Calibrate loss rates and initial abstraction by minimizing error against observed streamflow gauge hydrographs.",
+      "goal": "Calibrate the Curve Number against an observed streamflow hydrograph in HEC-HMS.",
       "software": [
         "HEC-HMS"
       ],
@@ -857,8 +857,8 @@
       "id": "S17",
       "day": 17,
       "unit": 2,
-      "title": "Rainfall-runoff regression",
-      "hook": "Fit R = aP + b, judge the fit, use it for prediction.",
+      "title": "SCS Curve Number method",
+      "hook": "Estimate direct runoff from storm rainfall, soil and land use.",
       "co": "CO2",
       "refs": "T1, T2",
       "software": [
@@ -866,7 +866,7 @@
         "HEC-HMS"
       ],
       "lab": "Run several storms through HMS and regress simulated runoff on rainfall",
-      "keywords": "regression correlation",
+      "keywords": "curve number SCS abstraction AMC",
       "file": "sessions/S17.md",
       "enabled": true,
       "ready": true,
@@ -1158,7 +1158,7 @@
       "id": "S32",
       "day": 32,
       "unit": 4,
-      "title": "Flood routing",
+      "title": "Loop rating curves and unsteady flow",
       "hook": "Theory: Shifting controls, loop rating curves, backwater & unsteady flow. Numericals: Jones formula discharge correction for unsteady flood wave. Lab: Mixed flow regime modeling.",
       "co": "CO5",
       "refs": "T2, T3, R5",
@@ -1167,12 +1167,12 @@
         "HEC-RAS"
       ],
       "lab": "HEC-RAS: Subcritical, supercritical, and mixed flow regime profiles.",
-      "keywords": "routing attenuation storage",
+      "keywords": "loop rating hysteresis Jones formula",
       "file": "sessions/S32.md",
       "enabled": true,
       "ready": true,
       "labs": [
-        "L18"
+        "L18", "L19"
       ],
       "release": ""
     },
@@ -1180,7 +1180,7 @@
       "id": "S33",
       "day": 33,
       "unit": 4,
-      "title": "Reservoir routing",
+      "title": "Dilution gauging and modern measurement",
       "hook": "Theory: Dilution gauging, chemical tracers, ultrasonic & electromagnetic methods. Numericals: Constant-rate tracer injection mass balance equation. Lab: River calibration with tracer flow data.",
       "co": "CO5",
       "refs": "T2, T3, R5",
@@ -1189,7 +1189,7 @@
         "HEC-HMS"
       ],
       "lab": "HEC-RAS: Compare 1D hydraulic profile with field-measured flows.",
-      "keywords": "modified puls reservoir",
+      "keywords": "tracer dilution ADCP ultrasonic electromagnetic",
       "file": "sessions/S33.md",
       "enabled": true,
       "ready": true,
@@ -1200,7 +1200,7 @@
       "id": "S34",
       "day": 34,
       "unit": 4,
-      "title": "Channel routing",
+      "title": "Return period and plotting positions",
       "hook": "Theory: Flood frequency analysis, return period T, plotting positions (Weibull, Hazen). Numericals: Return period & exceedance probability calculation. Lab: Extract annual maximum series.",
       "co": "CO5",
       "refs": "T2, T3, R5",
@@ -1209,7 +1209,7 @@
         "HEC-HMS"
       ],
       "lab": "HEC-SSP: Setup annual maximum flood series for frequency analysis.",
-      "keywords": "muskingum K x",
+      "keywords": "return period exceedance Weibull Hazen",
       "file": "sessions/S34.md",
       "enabled": true,
       "ready": true,
