@@ -478,6 +478,23 @@
       "file": "labs/L18.md",
       "enabled": true,
       "release": ""
+    },
+    {
+      "id": "L19",
+      "unit": 4,
+      "title": "Rain to flood map: HEC-HMS to HEC-RAS at Kengeri",
+      "goal": "Turn a design storm into a hydrograph in HEC-HMS and route it down the valley in HEC-RAS.",
+      "software": [
+        "HEC-HMS",
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S32"
+      ],
+      "minutes": 150,
+      "file": "labs/L19.md",
+      "enabled": true,
+      "release": ""
     }
   ],
   "sessions": [
