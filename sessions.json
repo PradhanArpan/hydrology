@@ -515,6 +515,56 @@
       "file": "labs/L20.md",
       "enabled": true,
       "release": ""
+    },
+    {
+      "id": "L21",
+      "unit": 4,
+      "title": "Flood frequency of a real river: Netravati at Bantwal",
+      "goal": "Estimate 2 to 100-year floods from 52 years of observed discharge by Weibull, Gumbel and Log-Pearson III.",
+      "software": [
+        "Spreadsheet"
+      ],
+      "sessions": [
+        "S34",
+        "S35",
+        "S36"
+      ],
+      "minutes": 120,
+      "file": "labs/L21.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L22",
+      "unit": 5,
+      "title": "Aquifers of Karnataka in QGIS",
+      "goal": "Map the aquifers of Karnataka, measure each and read what the map says.",
+      "software": [
+        "QGIS"
+      ],
+      "sessions": [
+        "S37"
+      ],
+      "minutes": 60,
+      "file": "labs/L22.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L23",
+      "unit": 5,
+      "title": "Water table and flow direction near Bengaluru",
+      "goal": "Contour measured well levels, find the flow direction and compute the hydraulic gradient.",
+      "software": [
+        "QGIS"
+      ],
+      "sessions": [
+        "S38"
+      ],
+      "minutes": 75,
+      "file": "labs/L23.md",
+      "enabled": true,
+      "release": ""
     }
   ],
   "sessions": [
@@ -1221,7 +1271,7 @@
       "day": 34,
       "unit": 4,
       "title": "Return period and plotting positions",
-      "hook": "Theory: Flood frequency analysis, return period T, plotting positions (Weibull, Hazen). Numericals: Return period & exceedance probability calculation. Lab: Extract annual maximum series.",
+      "hook": "Theory: Flood frequency analysis, return period T, plotting positions (Weibull, Hazen). Numericals: Return period & exceedance probability calculation. Lab: Annual peak series of a real river in a spreadsheet.",
       "co": "CO5",
       "refs": "T2, T3, R5",
       "software": [
@@ -1233,7 +1283,7 @@
       "file": "sessions/S34.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L21"],
       "release": ""
     },
     {
@@ -1241,7 +1291,7 @@
       "day": 35,
       "unit": 4,
       "title": "Flood frequency and forecasting",
-      "hook": "Theory: Gumbel's extreme value Type I distribution, frequency factor K_T. Numericals: 50-year and 100-year peak design flood estimation by Gumbel's method. Lab: Gumbel fitting in HEC-SSP.",
+      "hook": "Theory: Gumbel's extreme value Type I distribution, frequency factor K_T. Numericals: 50-year and 100-year peak design flood estimation by Gumbel's method. Lab: Gumbel fitting in a spreadsheet.",
       "co": "CO4",
       "refs": "T2, T3, R5",
       "software": [
@@ -1253,7 +1303,7 @@
       "file": "sessions/S35.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L21"],
       "release": ""
     },
     {
@@ -1261,7 +1311,7 @@
       "day": 36,
       "unit": 4,
       "title": "Extreme events and sediment",
-      "hook": "Theory: Log-Pearson Type III distribution, flood risk, safety margin. Numericals: Hydrologic risk and probability of at least one failure in n years. Lab: LP3 fitting and confidence limits.",
+      "hook": "Theory: Log-Pearson Type III distribution, flood risk, safety margin. Numericals: Hydrologic risk and probability of at least one failure in n years. Lab: LP3 fitting and confidence limits in a spreadsheet.",
       "co": "CO4",
       "refs": "T3, R3",
       "software": [
@@ -1273,7 +1323,7 @@
       "file": "sessions/S36.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L21"],
       "release": ""
     },
     {
@@ -1292,7 +1342,7 @@
       "file": "sessions/S37.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L22"],
       "release": ""
     },
     {
@@ -1311,7 +1361,7 @@
       "file": "sessions/S38.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L23"],
       "release": ""
     },
     {
