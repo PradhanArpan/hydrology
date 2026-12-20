@@ -414,7 +414,7 @@
       "id": "L15",
       "unit": 2,
       "title": "Model calibration",
-      "goal": "Calibrate the Curve Number against an observed streamflow hydrograph in HEC-HMS.",
+      "goal": "Calibrate the constant loss rate against a measured flood and judge the fit.",
       "software": [
         "HEC-HMS"
       ],
@@ -422,7 +422,7 @@
         "S13",
         "S18"
       ],
-      "minutes": 50,
+      "minutes": 60,
       "file": "labs/L15.md",
       "enabled": true,
       "release": ""
@@ -493,6 +493,25 @@
       ],
       "minutes": 150,
       "file": "labs/L19.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L20",
+      "unit": 4,
+      "title": "Your own catchment, end to end",
+      "goal": "Repeat the Kengeri study for a catchment of your own, from outlet to flood map, and state what is measured and what is assumed.",
+      "software": [
+        "QGIS",
+        "HEC-HMS",
+        "HEC-RAS",
+        "Spreadsheet"
+      ],
+      "sessions": [
+        "S45"
+      ],
+      "minutes": 420,
+      "file": "labs/L20.md",
       "enabled": true,
       "release": ""
     }
@@ -1426,7 +1445,7 @@
       "file": "sessions/S45.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L20"],
       "release": ""
     }
   ]

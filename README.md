@@ -11,7 +11,7 @@ Live Site: [https://pradhanarpan.github.io/hydrology/](https://pradhanarpan.gith
 
 - **Modern Academic LMS Aesthetic**: Calm, high-contrast typography, clear hierarchy, responsive layout (optimized across 390px mobile, 1366px laptop, and 1920px desktop).
 - **Light & Dark Mode**: Persistent theme toggle with seamless switching between ivory paper and dark slate palettes.
-- **Global Instant Search (`/` or `Ctrl+K`)**: Rapid indexed search across all 45 sessions and 19 software labs by title, day number, keywords, and syllabus concepts.
+- **Global Instant Search (`/` or `Ctrl+K`)**: Rapid indexed search across all 45 sessions and 20 software labs by title, day number, keywords, and syllabus concepts.
 - **Zero-Login Progress Tracking**: Browser-local storage safely tracks visited theory sessions and completed lab steps with visual progress indicators.
 - **Lesson-Oriented Theory Pages**: "Key ideas" summary at the top, collapsible solutions, interactive calculation widgets, and single-click print-ready lecture notes.
 - **Interactive Lab Stepper**: Step-by-step guidance with zoomable screenshots, checklists, "What you should see", and troubleshooting callouts.
@@ -24,7 +24,7 @@ Live Site: [https://pradhanarpan.github.io/hydrology/](https://pradhanarpan.gith
 - **Unit II: Abstractions from Precipitation (S10–S18, L11–L16)**: Evaporation physics, Dalton's law, Meyer's formula, IS Class A pan, energy balance, Penman method, Blaney-Criddle, infiltration dynamics, Horton's equation, $\phi$-index, $W$-index, SCS Curve Number, and HEC-HMS loss method modeling. *(Complete & Released)*.
 - **Unit III: Hydrographs & Streamflow Synthesis (S19–S27)**: Hydrograph components, baseflow separation techniques, Unit Hydrograph theory, deconvolution from complex storms, S-curve duration conversion, Snyder's synthetic UH, SCS dimensionless UH, Instantaneous Unit Hydrograph (Clark & Nash models), and flood routing (Modified Puls & Muskingum channel routing). *(Complete & Released)*.
 - **Unit IV: Streamflow Measurement & Flood Frequency (S28–S36, L18–L19)**: Stage measurement devices (staff, bubbler, radar), area-velocity method (mid-section, two-point current meter), slope-area peak discharge, calibrated rating curves, unsteady Jones formula loop rating curves, chemical dilution gauging, ADCP transects, flood risk, Gumbel EV-I, Log-Pearson Type III, and Brune reservoir sedimentation. *(Complete & Released)*.
-- **Unit V: Groundwater Hydrology & Rainwater Harvesting (S37–S45)**: Aquifer classification, Darcy's law and seepage velocity, equivalent $K_h/K_v$ for layered soils, Dupuit-Thiem unconfined wells, Thiem confined equilibrium, Theis non-equilibrium equation, Cooper-Jacob semi-log method, open well recuperation tests, rooftop rainwater harvesting design, and Central Ground Water Board (CGWB) artificial recharge structures. *(Complete & Released)*.
+- **Unit V: Groundwater Hydrology & Rainwater Harvesting (S37–S45, L20)**: Aquifer classification, Darcy's law and seepage velocity, equivalent $K_h/K_v$ for layered soils, Dupuit-Thiem unconfined wells, Thiem confined equilibrium, Theis non-equilibrium equation, Cooper-Jacob semi-log method, open well recuperation tests, rooftop rainwater harvesting design, and Central Ground Water Board (CGWB) artificial recharge structures. *(Complete & Released)*.
 
 ---
 

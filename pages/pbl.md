@@ -54,6 +54,9 @@ Each group of 4–5 students adopts one real catchment or site and answers this 
 | Reflection and peer assessment | 2 |
 | AI-use log and correction record | 1 |
 
+> [!note] How to do it, step by step
+> [L20](#/lab/L20) takes a catchment of your own from the outlet to a flood map and lists what to hand in.
+
 ## Rules that apply to every milestone
 
 - **Data citation.** Every dataset must be cited with its source (IMD, India-WRIS, KSNDMC, CGWB or field measurement) and download date.
