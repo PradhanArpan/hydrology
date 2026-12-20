@@ -565,6 +565,87 @@
       "file": "labs/L23.md",
       "enabled": true,
       "release": ""
+    },
+    {
+      "id": "L24",
+      "unit": 4,
+      "title": "Build a 1D HEC-RAS reach from a river line, banks and sections",
+      "goal": "Build a one-dimensional HEC-RAS model from a river line, bank lines and cross sections cut from a terrain model.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S28",
+        "S29"
+      ],
+      "minutes": 90,
+      "file": "labs/L24.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L25",
+      "unit": 4,
+      "title": "Steady flow and the slope-area check",
+      "goal": "Run five flows through the reach, read the profile and check the program by hand.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S30"
+      ],
+      "minutes": 75,
+      "file": "labs/L25.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L26",
+      "unit": 4,
+      "title": "A rating curve as the downstream boundary",
+      "goal": "Replace normal depth by a computed rating curve and see how far upstream it matters.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S31"
+      ],
+      "minutes": 45,
+      "file": "labs/L26.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L27",
+      "unit": 4,
+      "title": "Subcritical, supercritical and mixed flow",
+      "goal": "Run one reach in three flow regimes and decide which is right for this river.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S32"
+      ],
+      "minutes": 45,
+      "file": "labs/L27.md",
+      "enabled": true,
+      "release": ""
+    },
+    {
+      "id": "L28",
+      "unit": 4,
+      "title": "How much does the assumed roughness matter?",
+      "goal": "Change Manning's n by 20 % and measure the change in water level; a sensitivity test, not a calibration.",
+      "software": [
+        "HEC-RAS"
+      ],
+      "sessions": [
+        "S33"
+      ],
+      "minutes": 40,
+      "file": "labs/L28.md",
+      "enabled": true,
+      "release": ""
     }
   ],
   "sessions": [
@@ -1161,7 +1242,7 @@
       "file": "sessions/S28.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L24"],
       "release": ""
     },
     {
@@ -1181,7 +1262,7 @@
       "file": "sessions/S29.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L24"],
       "release": ""
     },
     {
@@ -1201,7 +1282,7 @@
       "file": "sessions/S30.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L25"],
       "release": ""
     },
     {
@@ -1221,7 +1302,7 @@
       "file": "sessions/S31.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L26"],
       "release": ""
     },
     {
@@ -1251,7 +1332,7 @@
       "day": 33,
       "unit": 4,
       "title": "Dilution gauging and modern measurement",
-      "hook": "Theory: Dilution gauging, chemical tracers, ultrasonic & electromagnetic methods. Numericals: Constant-rate tracer injection mass balance equation. Lab: River calibration with tracer flow data.",
+      "hook": "Theory: Dilution gauging, chemical tracers, ultrasonic & electromagnetic methods. Numericals: Constant-rate tracer injection mass balance equation. Lab: Sensitivity of the water level to the assumed roughness (no measured data, so not a calibration).",
       "co": "CO5",
       "refs": "T2, T3, R5",
       "software": [
@@ -1263,7 +1344,7 @@
       "file": "sessions/S33.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L27"],
       "release": ""
     },
     {
@@ -1380,7 +1461,7 @@
       "file": "sessions/S39.md",
       "enabled": true,
       "ready": true,
-      "labs": [],
+      "labs": ["L28"],
       "release": ""
     },
     {
