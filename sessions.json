@@ -396,8 +396,8 @@
     {
       "id": "L14",
       "unit": 2,
-      "title": "Soil moisture accounting",
-      "goal": "Configure the HEC-HMS 12-parameter Soil Moisture Accounting loss method across multi-month monsoon records.",
+      "title": "Linear reservoir baseflow",
+      "goal": "Add linear reservoir baseflow to the monsoon simulation and compare total outflow with direct runoff.",
       "software": [
         "HEC-HMS"
       ],
