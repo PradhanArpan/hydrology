@@ -1323,7 +1323,7 @@
       "enabled": true,
       "ready": true,
       "labs": [
-        "L18", "L19"
+        "L27", "L18", "L19"
       ],
       "release": ""
     },
@@ -1344,7 +1344,7 @@
       "file": "sessions/S33.md",
       "enabled": true,
       "ready": true,
-      "labs": ["L27"],
+      "labs": ["L28"],
       "release": ""
     },
     {
@@ -1461,7 +1461,7 @@
       "file": "sessions/S39.md",
       "enabled": true,
       "ready": true,
-      "labs": ["L28"],
+      "labs": [],
       "release": ""
     },
     {

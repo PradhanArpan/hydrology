@@ -95,7 +95,7 @@ def verify_all():
     print(f"✓ Checked 45 session markdown files.")
 
     # 4. Check Lab Files
-    print("\n[4/5] Checking lab files (L01 to L16)...")
+    print(f"\n[4/5] Checking lab files (L01 to L{len(labs):02d})...")
     for l in labs:
         lid = l['id']
         fpath = l.get('file', f"labs/{lid}.md")

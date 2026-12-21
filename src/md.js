@@ -196,7 +196,7 @@ function flashcardsHtml(json) {
 function matchHtml(json) {
   let obj;
   try { obj = JSON.parse(json); } catch (e) { return '<div class="callout warn">Match JSON error: ' + esc(e.message) + "</div>"; }
-  const title = esc((!Array.isArray(obj) && obj.title) ? obj.title : "Match Concepts Before Moving On");
+  const title = inline((!Array.isArray(obj) && obj.title) ? obj.title : "Match Concepts Before Moving On");
   const raw = Array.isArray(obj) ? obj : (obj.pairs || []);
   if (!raw.length) return "";
   const pairs = raw.map((p, idx) => ({ id: idx, left: inline(p.left || ""), right: inline(p.right || "") }));
@@ -222,7 +222,7 @@ function matchHtml(json) {
 function orderHtml(json) {
   let obj;
   try { obj = JSON.parse(json); } catch (e) { return '<div class="callout warn">Sequence JSON error: ' + esc(e.message) + "</div>"; }
-  const title = esc((!Array.isArray(obj) && obj.title) ? obj.title : "Arrange Steps in Order");
+  const title = inline((!Array.isArray(obj) && obj.title) ? obj.title : "Arrange Steps in Order");
   const raw = Array.isArray(obj) ? obj : (obj.steps || obj.items || []);
   if (!raw.length) return "";
   const steps = raw.map((s, idx) => ({ id: idx, text: inline(typeof s === "string" ? s : (s.text || s.step || "")) }));
