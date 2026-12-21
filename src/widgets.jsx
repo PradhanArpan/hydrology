@@ -270,24 +270,40 @@ function TippingBucket() {
   const [I, setI] = useState(30); const [b, setB] = useState(0.25); const [run, setRun] = useState(false);
   const [t, setT] = useState(0); const [fill, setFill] = useState(0); const [tips, setTips] = useState([]); const [side, setSide] = useState(1);
   const SPEED = 60; // 1 real second = 60 simulated seconds
+  const iRef = useRef(I); iRef.current = I;
+  const bRef = useRef(b); bRef.current = b;
+  const fillRef = useRef(fill); fillRef.current = fill;
   useEffect(() => {
-    if (!run) return; const id = setInterval(() => {
-      setT(tt => tt + SPEED / 10);
-      setFill(fl => {
-        let nf = fl + I / 3600 * SPEED / 10;
-        if (nf >= b) { nf -= b; setSide(s => -s); setTips(tp => [...tp.slice(-199), 1]); }
-        return nf;
-      });
-    }, 100); return () => clearInterval(id);
-  }, [run, I, b]);
-  const reset = () => { setT(0); setFill(0); setTips([]); setRun(false); };
+    if (!run) return;
+    let raf = 0, last = performance.now();
+    const tick = now => {
+      const dt = Math.min(0.08, (now - last) / 1000);
+      last = now;
+      const simDt = dt * SPEED;
+      setT(tt => tt + simDt);
+      let nf = fillRef.current + (iRef.current / 3600) * simDt;
+      const bVal = bRef.current;
+      if (nf >= bVal) {
+        const count = Math.floor(nf / bVal);
+        nf -= count * bVal;
+        if (count % 2 === 1) setSide(s => -s);
+        setTips(tp => [...tp, ...Array(count).fill(1)].slice(-200));
+      }
+      fillRef.current = nf;
+      setFill(nf);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
+  const reset = () => { fillRef.current = 0; setT(0); setFill(0); setTips([]); setRun(false); };
   const depth = tips.length * b, ang = side * 18;
   return <Box title="Tipping-bucket rain gauge — simulator">
     <div className="wg-row">
       <div className="wg-col" style={{ maxWidth: 260 }}>
         <svg viewBox="0 0 220 200"><path d="M70 10 L150 10 L118 60 L102 60Z" fill="#cfd6dd" stroke="#0f1f3d" /><text x="110" y="8" fontSize="9" textAnchor="middle">funnel</text>
-          {run && [0, 1, 2].map(k => <circle key={k} cx="110" cy={66 + ((t * 3 + k * 12) % 34)} r="2" fill="#1a5f7a" />)}
-          <g transform={`rotate(${ang} 110 120)`}><path d="M50 120 L170 120" stroke="#0f1f3d" strokeWidth="3" /><path d="M55 120 L75 100 L105 100 L105 120Z" fill="#e3f0f4" stroke="#0f1f3d" /><path d="M115 120 L115 100 L145 100 L165 120Z" fill="#e3f0f4" stroke="#0f1f3d" />
+          {run && [0, 1, 2].map(k => <circle key={k} className="anim-fall" style={{ animationDelay: (k * 0.35) + "s" }} cx="110" cy={66 + k * 8} r="2" fill="#1a5f7a" />)}
+          <g style={{ transform: `rotate(${ang}deg)`, transformOrigin: "110px 120px", transition: "transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1)" }}><path d="M50 120 L170 120" stroke="#0f1f3d" strokeWidth="3" /><path d="M55 120 L75 100 L105 100 L105 120Z" fill="#e3f0f4" stroke="#0f1f3d" /><path d="M115 120 L115 100 L145 100 L165 120Z" fill="#e3f0f4" stroke="#0f1f3d" />
             <rect x={side > 0 ? 116 : 76} y={120 - Math.min(1, fill / b) * 20} width="28" height={Math.min(1, fill / b) * 20} fill="#1a5f7a" opacity=".7" /></g>
           <polygon points="104,135 116,135 110,122" fill="#c8973a" /><rect x="60" y="160" width="100" height="26" fill="#f4f2ee" stroke="#a09080" /><text x="110" y="177" fontSize="11" textAnchor="middle">tips: {tips.length}</text></svg>
       </div>
@@ -560,7 +576,7 @@ function MovingAverage() {
       <Seg value={m} onChange={setM} options={[[3, "3-yr"], [5, "5-yr"], [7, "7-yr"]]} />
     </div>
     <Plot w={680} h={280} xFmt={v => String(v)} x={[y0 - 1, y1 + 1]} y={[0, ym]} xLabel="Year" yLabel="Annual rainfall (mm)">{(sx, sy) => <>
-      {rows.map(r => <rect key={r.year} x={sx(r.year - 0.4)} width={sx(0.8) - sx(0)} y={sy(r.P)} height={sy(0) - sy(r.P)} fill={r.P < th ? "#f0b9a5" : "#c9dbe3"}><title>{r.year}: {r.P} mm</title></rect>)}
+      {rows.map(r => <rect key={r.year} x={sx(r.year - 0.4)} width={sx(0.8) - sx(0)} y={sy(r.P)} height={sy(0) - sy(r.P)} fill={r.P < th ? "#f0b9a5" : "#c9dbe3"}><title>{`${r.year}: ${r.P} mm`}</title></rect>)}
       <line x1={sx(y0 - 1)} x2={sx(y1 + 1)} y1={sy(mu)} y2={sy(mu)} stroke={C.grey} strokeDasharray="3 3" />
       <line x1={sx(y0 - 1)} x2={sx(y1 + 1)} y1={sy(th)} y2={sy(th)} stroke={C.warn} strokeDasharray="6 3" />
       <path d={path(rows.map((r, i) => [r.year, ma[i]]), sx, sy)} stroke={C.navy} strokeWidth="2.4" fill="none" /></>}</Plot>
@@ -4362,21 +4378,29 @@ function KcGrowthCurve() {
 function HydroGenesis() {
   const [tSim, setTSim] = useState(0); // time in hours (0 to 24)
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const [rainRate, setRainRate] = useState(25); // mm/h
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
-  // Timer loop for simulation
+  // Smooth 60fps requestAnimationFrame loop
   useEffect(() => {
     if (!playing) return;
-    const interval = setInterval(() => {
+    let raf = 0, last = performance.now();
+    const tick = now => {
+      const dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      let done = false;
       setTSim(prev => {
-        if (prev >= 24) {
-          setPlaying(false);
-          return 24;
-        }
-        return +(prev + 0.5).toFixed(1);
+        const next = prev + dt * 2.2 * speedRef.current;
+        if (next >= 24) { done = true; return 24; }
+        return next;
       });
-    }, 150);
-    return () => clearInterval(interval);
+      if (done) setPlaying(false);
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [playing]);
 
   // Catchment parameters
@@ -4442,22 +4466,23 @@ function HydroGenesis() {
   return (
     <Box title="Genesis of a Flood Hydrograph: Catchment Drainage & Outlet Response" kind="Dynamic Simulation">
       <div className="wg-row" style={{ marginBottom: 8, gap: 10, alignItems: "center" }}>
-        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <button className="btn" style={{ minWidth: 80 }} onClick={() => setPlaying(!playing)}>
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="btn" style={{ minWidth: 80 }} onClick={() => { if (tSim >= 24) setTSim(0); setPlaying(!playing); }}>
             {playing ? "⏸ Pause" : tSim >= 24 ? "↻ Replay" : "▶ Play"}
           </button>
           <button className="btn ghost" onClick={() => { setPlaying(false); setTSim(0); }}>Reset</button>
+          <Seg value={speed} onChange={setSpeed} options={[[0.5, "0.5×"], [1, "1×"], [2, "2×"]]} />
         </div>
 
         <div style={{ flex: 1 }}>
           <label className="f" style={{ margin: 0 }}>Simulation Time: <b>t = {f1(tSim)} hours</b>
-            <input type="range" min="0" max="24" step="0.5" value={tSim} onChange={e => { setPlaying(false); setTSim(+e.target.value); }} />
+            <input type="range" min="0" max="24" step="0.1" value={tSim} onChange={e => { setPlaying(false); setTSim(+e.target.value); }} />
           </label>
         </div>
 
         <div style={{ width: 140 }}>
           <label className="f" style={{ margin: 0 }}>Storm Rain: <b>{rainRate} mm/h</b>
-            <input type="range" min="10" max="40" step="5" value={rainRate} onChange={e => setRainRate(+e.target.value)} />
+            <input type="range" min="10" max="40" step="1" value={rainRate} onChange={e => setRainRate(+e.target.value)} />
           </label>
         </div>
       </div>
@@ -4475,17 +4500,20 @@ function HydroGenesis() {
 
             {/* Zone 3 (Upper Basin, travel time 6-8h) */}
             <path d="M 150,25 C 190,30 235,35 240,100 C 235,165 180,175 150,175 C 170,120 170,60 150,25 Z"
-              fill={zone3Active ? "#fef08a" : "#f8fafc"} opacity={zone3Active ? 0.75 : 0.4} stroke="#ca8a04" strokeDasharray="3,2" />
+              fill={zone3Active ? "#fef08a" : "#f8fafc"} opacity={zone3Active ? 0.78 : 0.4} stroke="#ca8a04" strokeDasharray="3,2"
+              style={{ transition: "fill 0.35s ease, opacity 0.35s ease" }} />
             <text x="180" y="55" fontSize="8" fill="#854d0e" fontWeight="bold">Zone 3 (6-8h)</text>
 
             {/* Zone 2 (Mid Basin, travel time 3-6h) */}
             <path d="M 90,40 C 120,30 150,25 150,175 C 120,175 90,160 90,160 C 110,120 110,80 90,40 Z"
-              fill={zone2Active ? "#bae6fd" : "#f8fafc"} opacity={zone2Active ? 0.8 : 0.4} stroke="#0284c7" strokeDasharray="3,2" />
+              fill={zone2Active ? "#bae6fd" : "#f8fafc"} opacity={zone2Active ? 0.82 : 0.4} stroke="#0284c7" strokeDasharray="3,2"
+              style={{ transition: "fill 0.35s ease, opacity 0.35s ease" }} />
             <text x="100" y="75" fontSize="8" fill="#0369a1" fontWeight="bold">Zone 2 (3-6h)</text>
 
             {/* Zone 1 (Near Outlet, travel time 0-3h) */}
             <path d="M 30,100 C 30,30 90,40 90,160 C 50,150 30,130 30,100 Z"
-              fill={zone1Active ? "#bbf7d0" : "#f8fafc"} opacity={zone1Active ? 0.85 : 0.4} stroke="#16a34a" strokeDasharray="3,2" />
+              fill={zone1Active ? "#bbf7d0" : "#f8fafc"} opacity={zone1Active ? 0.86 : 0.4} stroke="#16a34a" strokeDasharray="3,2"
+              style={{ transition: "fill 0.35s ease, opacity 0.35s ease" }} />
             <text x="35" y="115" fontSize="8" fill="#15803d" fontWeight="bold">Zone 1 (0-3h)</text>
 
             {/* Stream Network */}
@@ -4512,9 +4540,9 @@ function HydroGenesis() {
             )}
 
             {/* Stream Gauging Outlet Station */}
+            <circle cx="30" cy="100" r="10" fill="none" stroke="#dc2626" strokeWidth="1.6" className="anim-ping" />
             <circle cx="30" cy="100" r="6" fill="#dc2626" />
-            <circle cx="30" cy="100" r="10" fill="none" stroke="#dc2626" strokeWidth="1.5" className="anim-rise" />
-            <text x="8" y="90" fontSize="8" fill="#dc2626" fontWeight="bold">Stream Gauge</text>
+            <text x="8" y="88" fontSize="8" fill="#dc2626" fontWeight="bold">Stream Gauge</text>
             <text x="8" y="125" fontSize="8" fill="#334155" fontWeight="bold">Q = {Math.round(currQ)} m³/s</text>
           </svg>
         </div>
@@ -4539,14 +4567,14 @@ function HydroGenesis() {
               fill="none" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="3,2" />
 
             {/* Active Traced Hydrograph Path up to tSim */}
-            <path d={hydroPts.filter(p => p.t <= tSim).map((p, i) => `${i === 0 ? "M" : "L"} ${35 + (p.t / 24) * 220} ${160 - (p.q / 120) * 135}`).join(" ")}
-              fill="none" stroke="#2563eb" strokeWidth="3" />
+            <path d={[...hydroPts.filter(p => p.t < tSim), { t: tSim, q: currQ }].map((p, i) => `${i === 0 ? "M" : "L"} ${(35 + (p.t / 24) * 220).toFixed(1)} ${(160 - (p.q / 120) * 135).toFixed(1)}`).join(" ")}
+              fill="none" stroke="#2563eb" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
             {/* Shaded Direct Runoff under active curve */}
             {tSim > 1 && (
-              <path d={`M ${35 + (1 / 24) * 220},${160 - (baseflow / 120) * 135} ` +
-                hydroPts.filter(p => p.t >= 1 && p.t <= tSim).map(p => `L ${35 + (p.t / 24) * 220} ${160 - (p.q / 120) * 135}`).join(" ") +
-                ` L ${35 + (tSim / 24) * 220},${160 - (baseflow / 120) * 135} Z`}
+              <path d={`M ${(35 + (1 / 24) * 220).toFixed(1)},${(160 - (baseflow / 120) * 135).toFixed(1)} ` +
+                [...hydroPts.filter(p => p.t >= 1 && p.t < tSim), { t: tSim, q: currQ }].map(p => `L ${(35 + (p.t / 24) * 220).toFixed(1)} ${(160 - (p.q / 120) * 135).toFixed(1)}`).join(" ") +
+                ` L ${(35 + (tSim / 24) * 220).toFixed(1)},${(160 - (baseflow / 120) * 135).toFixed(1)} Z`}
                 fill="#38bdf8" opacity="0.35" />
             )}
 
@@ -4646,6 +4674,7 @@ function CatchmentShapeEffect() {
               <g>
                 <circle cx="120" cy="85" r="60" fill="#dbeafe" stroke="#2563eb" strokeWidth="2" />
                 <path d="M 70,50 L 120,135 M 120,30 L 120,135 M 170,50 L 120,135" stroke="#0284c7" strokeWidth="2.5" />
+                <path d="M 70,50 L 120,135 M 120,30 L 120,135 M 170,50 L 120,135" stroke="#bae6fd" strokeWidth="1.4" className="anim-flow" />
                 <circle cx="120" cy="135" r="5" fill="#dc2626" />
                 <text x="100" y="152" fontSize="9" fill="#dc2626" fontWeight="bold">Outlet</text>
               </g>
@@ -4654,6 +4683,7 @@ function CatchmentShapeEffect() {
               <g>
                 <rect x="30" y="65" width="180" height="50" rx="25" fill="#fef3c7" stroke="#ca8a04" strokeWidth="2" />
                 <line x1="200" y1="90" x2="45" y2="90" stroke="#0284c7" strokeWidth="3" />
+                <line x1="200" y1="90" x2="45" y2="90" stroke="#bae6fd" strokeWidth="1.5" className="anim-flow" />
                 <line x1="160" y1="75" x2="140" y2="90" stroke="#0284c7" strokeWidth="1.5" />
                 <line x1="120" y1="105" x2="100" y2="90" stroke="#0284c7" strokeWidth="1.5" />
                 <circle cx="45" cy="90" r="5" fill="#dc2626" />
@@ -4664,6 +4694,7 @@ function CatchmentShapeEffect() {
               <g>
                 <path d="M 40,90 Q 120,40 200,70 Q 210,110 120,135 Z" fill="#dcfce7" stroke="#16a34a" strokeWidth="2" />
                 <line x1="190" y1="85" x2="50" y2="95" stroke="#0284c7" strokeWidth="3" />
+                <line x1="190" y1="85" x2="50" y2="95" stroke="#bae6fd" strokeWidth="1.5" className="anim-flow" />
                 <line x1="150" y1="65" x2="130" y2="90" stroke="#0284c7" strokeWidth="1.5" />
                 <line x1="150" y1="115" x2="130" y2="90" stroke="#0284c7" strokeWidth="1.5" />
                 <line x1="100" y1="65" x2="80" y2="93" stroke="#0284c7" strokeWidth="1.5" />
@@ -4676,6 +4707,8 @@ function CatchmentShapeEffect() {
                 <path d="M 40,95 Q 120,30 200,45 L 200,145 Q 120,160 40,95 Z" fill="#f3e8ff" stroke="#9333ea" strokeWidth="2" />
                 <line x1="190" y1="60" x2="50" y2="95" stroke="#0284c7" strokeWidth="2.5" />
                 <line x1="190" y1="130" x2="50" y2="95" stroke="#0284c7" strokeWidth="2.5" />
+                <line x1="190" y1="60" x2="50" y2="95" stroke="#bae6fd" strokeWidth="1.3" className="anim-flow" />
+                <line x1="190" y1="130" x2="50" y2="95" stroke="#bae6fd" strokeWidth="1.3" className="anim-flow" />
                 <circle cx="50" cy="95" r="5" fill="#dc2626" />
                 <text x="35" y="115" fontSize="9" fill="#dc2626" fontWeight="bold">Outlet</text>
               </g>
@@ -4733,6 +4766,7 @@ function CatchmentShapeEffect() {
 function SlideSeq({ title, kind = "Animated Sequence", frames, intervalMs = 1100 }) {
   const [idx, setIdx] = useState(0);
   const [play, setPlay] = useState(false);
+  const [speed, setSpeed] = useState(1);
 
   useEffect(() => {
     if (!play) return;
@@ -4744,33 +4778,45 @@ function SlideSeq({ title, kind = "Animated Sequence", frames, intervalMs = 1100
         }
         return prev + 1;
       });
-    }, intervalMs);
+    }, Math.round(intervalMs / speed));
     return () => clearInterval(t);
-  }, [play, frames.length, intervalMs]);
+  }, [play, frames.length, intervalMs, speed]);
 
   const cur = frames[idx] || frames[0];
   return (
     <Box title={title} kind={kind}>
       <div className="wg-row" style={{ alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
           <button className="btn" onClick={() => { if (idx >= frames.length - 1) setIdx(0); setPlay(!play); }}>
             {play ? "⏸ Pause" : idx >= frames.length - 1 ? "↻ Replay" : "▶ Play"}
           </button>
           <button className="btn ghost" disabled={idx <= 0} onClick={() => { setPlay(false); setIdx(i => Math.max(0, i - 1)); }}>◀ Prev</button>
           <button className="btn ghost" disabled={idx >= frames.length - 1} onClick={() => { setPlay(false); setIdx(i => Math.min(frames.length - 1, i + 1)); }}>Next ▶</button>
+          <Seg value={speed} onChange={setSpeed} options={[[0.75, "Slow"], [1, "1×"], [1.6, "Fast"]]} />
         </div>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: 120 }}>
           <input type="range" min="0" max={frames.length - 1} step="1" value={idx}
             onChange={e => { setPlay(false); setIdx(+e.target.value); }} style={{ width: "100%" }} />
         </div>
-        <span style={{ fontSize: 12, fontWeight: 600, minWidth: 64, textAlign: "right" }}>
+        <span style={{ fontSize: 12, fontWeight: 600, minWidth: 68, textAlign: "right" }}>
           Step {idx + 1} / {frames.length}
         </span>
+      </div>
+      <div style={{ display: "flex", gap: 5, marginBottom: 8, flexWrap: "wrap" }}>
+        {frames.map((_, k) => (
+          <button key={k} type="button" onClick={() => { setPlay(false); setIdx(k); }}
+            aria-label={"Step " + (k + 1)}
+            style={{
+              height: 6, flex: "1 1 16px", maxWidth: 42, border: 0, borderRadius: 999, cursor: "pointer",
+              background: k === idx ? "var(--river, #1d5b79)" : k < idx ? "var(--success, #2e6b45)" : "var(--rule, #cbd5e1)",
+              transition: "background 0.2s ease"
+            }} />
+        ))}
       </div>
       <div style={{ textAlign: "center", background: "#fff", borderRadius: 6, padding: 10, border: "1px solid var(--border)", overflow: "hidden" }}>
         <img key={cur.src} src={cur.src} alt={cur.cap} className="slideseq-frame" style={{ maxHeight: 380, width: "auto", margin: "0 auto", display: "block" }} />
       </div>
-      <div style={{ marginTop: 8, padding: "8px 12px", borderRadius: 5, background: "var(--g100, #f8fafc)", borderLeft: "4px solid var(--river, #0284c7)", fontSize: 13 }}>
+      <div style={{ marginTop: 8, padding: "8px 12px", borderRadius: 5, background: "var(--surface-sunken, #f8fafc)", borderLeft: "4px solid var(--river, #0284c7)", fontSize: 13 }}>
         <b>Step {idx + 1}:</b> {cur.cap}
       </div>
     </Box>

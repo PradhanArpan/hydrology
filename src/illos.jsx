@@ -300,9 +300,32 @@ function SymonsDiagram() {
 function SyphonGauge() {
   const [I, setI] = useState(24); const [run, setRun] = useState(false); const [t, setT] = useState(0); const [trace, setTrace] = useState([[0, 0]]);
   const CAP = 10, SIM = 10; // 10 mm chamber; 1 s real = 10 simulated minutes
-  useEffect(() => { if (!run) return; const id = setInterval(() => { setT(tt => { const nt = tt + SIM / 10; setTrace(tr => [...tr, [nt, (tr[tr.length - 1][1] + I * (SIM / 10) / 60)]].slice(-400)); return nt; }); }, 100); return () => clearInterval(id); }, [run, I]);
-  const total = trace[trace.length - 1][1], level = total % CAP, syphons = Math.floor(total / CAP), hours = t / 60;
-  const reset = () => { setRun(false); setT(0); setTrace([[0, 0]]); };
+  const iRef = useRef(I); iRef.current = I;
+  const tRef = useRef(t); tRef.current = t;
+  const accRef = useRef(0);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0, last = performance.now();
+    const tick = now => {
+      const dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      const simDt = dt * SIM;
+      const nt = tRef.current + simDt;
+      tRef.current = nt;
+      accRef.current += (iRef.current * simDt) / 60;
+      setT(nt);
+      setTrace(tr => {
+        const lastPt = tr[tr.length - 1];
+        if (nt - lastPt[0] < 0.8 && Math.abs(accRef.current - lastPt[1]) < 0.15) return tr;
+        return [...tr.slice(-500), [nt, accRef.current]];
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
+  const total = accRef.current, level = total % CAP, syphons = Math.floor(total / CAP), hours = t / 60;
+  const reset = () => { setRun(false); tRef.current = 0; accRef.current = 0; setT(0); setTrace([[0, 0]]); };
   const W = 360, H = 170, tmax = Math.max(120, t);
   const pts = trace.map(([tt, c]) => [12 + tt / tmax * (W - 24), H - 14 - (c % CAP) / CAP * (H - 28)]);
   let dpath = ""; pts.forEach((p, i) => { const prev = pts[i - 1]; dpath += (i && p[1] > prev[1] + 2 ? "L" + p[0] + " " + (H - 14) + " L" : i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); });
@@ -348,13 +371,33 @@ function WeighingDiagram() {
 function WeighingGauge() {
   const [I, setI] = useState(12); const [run, setRun] = useState(false); const [t, setT] = useState(0); const [trace, setTrace] = useState([[0, 0]]);
   const CAP = 150, SIM = 10; // bucket holds 150 mm of rain; 1 s real = 10 simulated minutes
+  const iRef = useRef(I); iRef.current = I;
+  const tRef = useRef(t); tRef.current = t;
+  const accRef = useRef(0);
   useEffect(() => {
     if (!run) return;
-    const id = setInterval(() => setT(tt => { const nt = tt + SIM / 10; setTrace(tr => { const last = tr[tr.length - 1][1]; return last >= CAP ? tr : [...tr, [nt, Math.min(CAP, last + I * (SIM / 10) / 60)]].slice(-600); }); return nt; }), 100);
-    return () => clearInterval(id);
-  }, [run, I]);
-  const total = trace[trace.length - 1][1], hours = t / 60, full = total >= CAP;
-  const reset = () => { setRun(false); setT(0); setTrace([[0, 0]]); };
+    let raf = 0, last = performance.now();
+    const tick = now => {
+      const dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      const simDt = dt * SIM;
+      const nt = tRef.current + simDt;
+      tRef.current = nt;
+      accRef.current = Math.min(CAP, accRef.current + (iRef.current * simDt) / 60);
+      setT(nt);
+      setTrace(tr => {
+        const lastPt = tr[tr.length - 1];
+        if (nt - lastPt[0] < 0.8 && Math.abs(accRef.current - lastPt[1]) < 0.2 && accRef.current < CAP) return tr;
+        return [...tr.slice(-600), [nt, accRef.current]];
+      });
+      if (accRef.current < CAP) raf = requestAnimationFrame(tick);
+      else setRun(false);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
+  const total = accRef.current, hours = t / 60, full = total >= CAP;
+  const reset = () => { setRun(false); tRef.current = 0; accRef.current = 0; setT(0); setTrace([[0, 0]]); };
   const W = 360, H = 190, tmax = Math.max(180, t), cmax = Math.max(30, Math.ceil(total / 10) * 10 + 10);
   const px = tt => 34 + tt / tmax * (W - 46), py = c => H - 22 - c / cmax * (H - 36);
   const d = trace.map(([tt, c], i) => (i ? "L" : "M") + px(tt).toFixed(1) + " " + py(c).toFixed(1)).join("");

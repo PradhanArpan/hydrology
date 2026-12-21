@@ -313,14 +313,9 @@ function SearchModal({ data, open, onClose, preview }) {
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
     const handleKey = e => {
-      if (e.key === "Escape" && open) onClose();
-      if ((e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key === "k")) && !open) {
-        if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
-          e.preventDefault();
-          // open modal
-        }
-      }
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -468,6 +463,13 @@ function AdminModal({ data, open, onClose, onDataUpdate }) {
   const [localLabs, setLocalLabs] = useState(() => data.labs.map(l => ({ ...l })));
   const [status, setStatus] = useState(null);
   const [isPublishing, setIsPublishing] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = e => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (open) {
@@ -1152,7 +1154,7 @@ function SessionView({ data, id, preview, markVisited, visited }) {
           <>
             {parts.length > 1 && <SessionTabs parts={parts} tab={tab} pick={pick} />}
             {parts.map((p, j) => (
-              <div key={id + j} role={parts.length > 1 ? "tabpanel" : undefined} id={"panel-" + j} aria-labelledby={parts.length > 1 ? "tab-" + j : undefined} hidden={j !== tab}>
+              <div key={id + j} className="fb-tabpanel" role={parts.length > 1 ? "tabpanel" : undefined} id={"panel-" + j} aria-labelledby={parts.length > 1 ? "tab-" + j : undefined} hidden={j !== tab}>
                 <Content
                   md={p.md}
                   idPrefix={"t" + j + "-"}
@@ -1200,7 +1202,7 @@ function SessionView({ data, id, preview, markVisited, visited }) {
           </>
         )}
       </aside>
-      {expanded && <ToolModal slot={expanded} home={store}title={DOCK_TOOLS[expanded.dataset.tool] || "Workbench"} context={expanded.dataset.sectionTitle} onClose={() => setExpanded(null)} />}
+      {expanded && <ToolModal slot={expanded} home={store} title={DOCK_TOOLS[expanded.dataset.tool] || "Workbench"} context={expanded.dataset.sectionTitle} onClose={() => setExpanded(null)} />}
     </div>
   );
 }
@@ -1656,7 +1658,7 @@ function LabView({ data, id, preview, refreshLabs }) {
                 </div>
                 {all
                   ? steps.map((st, j) => <LabStep key={id + j} st={st} k={j} n={steps.length} all={all} done={done} toggle={toggle} go={go} finish={finish} />)
-                  : <LabStep key={id + k} st={steps[k]} k={k} n={steps.length} all={all} done={done} toggle={toggle} go={go} finish={finish} />}
+                  : <div key={id + "-" + k} className="fb-tabpanel"><LabStep st={steps[k]} k={k} n={steps.length} all={all} done={done} toggle={toggle} go={go} finish={finish} /></div>}
               </div>
             )}
             <div id="lab-outro"><Content md={outro} /></div>

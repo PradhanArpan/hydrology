@@ -29,7 +29,7 @@ export function Plot({ w = 640, h = 300, x, y, xLabel, yLabel, xLog, yLog, xTick
     onPointer(inv(fx, x, xLog), inv(fy, y, yLog), e);
   };
   return (
-    <svg ref={ref} viewBox={`0 0 ${w} ${h}`} onPointerMove={handle} onPointerDown={handle} style={{ fontFamily: "DM Sans, sans-serif" }}>
+    <svg ref={ref} viewBox={`0 0 ${w} ${h}`} onPointerMove={handle} onPointerDown={handle} style={{ fontFamily: '"Public Sans", system-ui, sans-serif', width: "100%", height: "auto" }}>
       <rect x={m.l} y={m.t} width={iw} height={ih} fill="#fff" />
       {yt.map(v => <g key={"y" + v}><line x1={m.l} x2={m.l + iw} y1={sy(v)} y2={sy(v)} stroke="#eee8dd" /><text x={m.l - 6} y={sy(v) + 3.5} fontSize="10" textAnchor="end" fill="#5a5048">{fmt(v)}</text></g>)}
       {xt.map(v => <g key={"x" + v}><line x1={sx(v)} x2={sx(v)} y1={m.t + ih} y2={m.t + ih + 4} stroke="#a09080" /><text x={sx(v)} y={m.t + ih + 15} fontSize="10" textAnchor="middle" fill="#5a5048">{(xFmt || fmt)(v)}</text></g>)}
